@@ -200,6 +200,10 @@ img{max-width:100%;}
   font-family:'Poppins',sans-serif;font-weight:600;font-size:14px;color:var(--primary-dark);white-space:nowrap;
 }
 .case-row:hover .go{color:var(--amber-dark);}
+.case-row .done-badge{
+  display:inline-block;margin-left:10px;vertical-align:middle;font-family:'Inter',sans-serif;font-size:12px;font-weight:700;
+  color:#274B26;background:#DCEAD8;border:1px solid #4B7A4A;border-radius:999px;padding:2px 10px;letter-spacing:0;
+}
 .case-row.case-row--soon{
   background:rgba(84,102,109,0.06);border-left:3px dashed var(--faint);
   pointer-events:none;
@@ -532,6 +536,21 @@ footer::before{content:"";display:block;height:4px;background:linear-gradient(90
   }
   window.addEventListener('scroll', onScroll, {passive:true});
   window.addEventListener('load', onScroll);
+})();
+</script>
+<script>
+/* Completion badges: a case study that the learner finished writes
+   localStorage['cse-lab:completed:<folder name>'] when they press Done. */
+(function(){
+  try {
+    document.querySelectorAll('a.case-row').forEach(function(a){
+      var m = (a.getAttribute('href') || '').match(/case_studies\/([^\/]+)/);
+      if (!m || !localStorage.getItem('cse-lab:completed:' + decodeURIComponent(m[1]))) return;
+      var h3 = a.querySelector('h3'); if (!h3 || h3.querySelector('.done-badge')) return;
+      var b = document.createElement('span'); b.className = 'done-badge'; b.textContent = '✓ Completed';
+      h3.appendChild(b);
+    });
+  } catch (e) {}
 })();
 </script>
 </body>

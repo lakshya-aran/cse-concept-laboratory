@@ -15,1271 +15,1598 @@
 <title>Sunday Morning Tea: A Milk Problem</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700;800&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
 <style>
 /* ==========================================================
-   THEME: soft blue & orange, white cards, pill buttons.
-   (matches the approved benchmark template exactly)
+   THEME: soft blue & orange, white cards, pill buttons
+   (same tokens as the rest of the CSE Concept Laboratory)
    ========================================================== */
 :root{
   --bg-1:#FDF1E9; --bg-2:#EDF3FA; --bg-3:#E4EEFA; --bg-4:#D9E5F2;
   --primary:#4A9BD1; --primary-dark:#2B6FA3; --primary-deep:#1B4A66;
   --amber:#EA8C36; --amber-dark:#C96F1F;
-  --danger:#D9714F; --success:#4B7A4A; --violet:#EA8C36;
+  --danger:#D9714F; --success:#4B7A4A;
   --ink:#1F2E37; --muted:#54666D; --faint:#93A5AB;
-  --card-bg:#FFFFFF;
-  --footer-bg:#22496B;
-  --glass-border:#D9E5F2;
-  --shadow-card:rgba(23,50,77,0.12); --shadow-btn:rgba(43,111,163,0.28);
+  --card-bg:#FFFFFF; --glass-border:#D9E5F2;
+  --shadow-btn:rgba(43,111,163,0.28);
   --success-bg:#DCEAD8; --success-text:#274B26; --success-border:#4B7A4A;
   --error-bg:#FBE1DC; --error-text:#8A3420; --error-border:#D9714F;
   --radius-lg:18px; --radius-md:12px; --radius-sm:8px;
 }
 *,*::before,*::after{box-sizing:border-box;}
-html,body{height:100%;}
 body{
-  margin:0;min-height:100vh;font-family:'Inter', sans-serif;font-weight:400;color:var(--ink);
-  background:linear-gradient(180deg,var(--bg-1) 0%, var(--bg-2) 40%, var(--bg-2) 100%);
-  background-attachment:fixed;
+  margin:0;min-height:100vh;font-family:'Inter',sans-serif;color:var(--ink);
+  background:linear-gradient(180deg,var(--bg-1) 0%,var(--bg-2) 40%,var(--bg-2) 100%);background-attachment:fixed;
   -webkit-font-smoothing:antialiased;
 }
-h1,h2,h3{font-family:'Poppins', sans-serif;font-weight:700;letter-spacing:-0.01em;margin:0;}
+h1,h2,h3{font-family:'Poppins',sans-serif;font-weight:700;letter-spacing:-0.01em;margin:0;}
 p{line-height:1.65;color:var(--muted);margin:0;}
-button{font-family:'Poppins', sans-serif;cursor:pointer;}
-button:focus-visible{outline:3px solid var(--primary);outline-offset:2px;}
-.wrap{max-width:960px;margin:0 auto;padding:96px 20px 70px;}
+button{font-family:'Poppins',sans-serif;cursor:pointer;}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--primary);outline-offset:2px;}
+.wrap{max-width:1440px;margin:0 auto;padding:18px clamp(14px,3vw,40px) 60px;}
+.hidden{display:none!important;}
+.prose{max-width:760px;margin:0 auto;}
 
-/* ---- top brand bar: institution logos ---- */
-.brand-bar{
-  position:fixed;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;
-  padding:12px 22px;z-index:500;pointer-events:none;
+/* ---- top line: back link + stepper ---- */
+.topline{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-bottom:18px;}
+.cs-Laboratory-link{
+  display:inline-flex;align-items:center;gap:8px;padding:9px 16px;background:#2B6FA3;color:#fff;text-decoration:none;
+  font-family:'Poppins',sans-serif;font-weight:600;font-size:13px;border-radius:8px;transition:transform .2s;
+  box-shadow:0 1px 3px rgba(0,0,0,.1);white-space:nowrap;
 }
-.brand-badge{pointer-events:auto;display:flex;align-items:center;gap:8px;background:transparent;border:none;padding:0;}
-.brand-badge img{height:90px;width:auto;display:block;}
-@media(max-width:640px){
-  .brand-bar{padding:8px 10px;}
-  .brand-badge img{height:44px;}
-}
-
-/* ---- stepper ---- */
-.stepper{max-width:760px;margin:0 auto 30px;display:flex;align-items:center;justify-content:center;padding:0 12px;}
-.step-item{display:flex;flex-direction:column;align-items:center;gap:6px;flex:1;position:relative;}
+.cs-Laboratory-link:hover{transform:translateY(-1px);}
+.stepper{flex:1;min-width:300px;display:flex;align-items:flex-start;justify-content:center;}
+.step-item{display:flex;flex-direction:column;align-items:center;gap:5px;flex:1;position:relative;max-width:150px;background:none;border:none;padding:0;cursor:default;}
+.step-item.reached{cursor:pointer;}
 .step-circle{
-  width:32px;height:32px;border-radius:50%;background:var(--bg-3);color:var(--primary-deep);font-weight:700;font-size:13px;
+  width:30px;height:30px;border-radius:50%;background:var(--bg-3);color:var(--primary-deep);font-weight:700;font-size:13px;
   display:flex;align-items:center;justify-content:center;border:2px solid var(--glass-border);transition:.25s;z-index:2;
-  font-family:'Poppins', sans-serif;
 }
-.step-label{font-size:10px;font-weight:700;color:var(--muted);text-align:center;letter-spacing:.03em;font-family:'Poppins', sans-serif;}
-.step-line{position:absolute;top:16px;left:-50%;width:100%;height:2px;background:var(--glass-border);z-index:1;}
+.step-label{font-size:10.5px;font-weight:700;color:var(--muted);text-align:center;letter-spacing:.02em;}
+.step-line{position:absolute;top:15px;left:-50%;width:100%;height:2px;background:var(--glass-border);z-index:1;}
 .step-item:first-child .step-line{display:none;}
 .step-item.done .step-circle{background:var(--primary-dark);border-color:var(--primary-dark);color:#fff;}
 .step-item.done .step-line{background:var(--primary-dark);}
 .step-item.active .step-circle{background:linear-gradient(135deg,var(--primary),var(--primary-dark));border-color:var(--primary-dark);color:#fff;box-shadow:0 0 0 4px rgba(74,155,209,.25);}
 .step-item.active .step-label{color:var(--primary-dark);}
+@media(max-width:640px){.step-label{font-size:9px;}.stepper{min-width:100%;}}
 
-/* ---- section framing ---- */
+/* ---- sections ---- */
 .section{display:none;}
-.section.active-view{display:block;animation:sectionFade .35s ease;}
-@keyframes sectionFade{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
-
+.section.active-view{display:block;animation:fade .35s ease;}
+@keyframes fade{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:none;}}
 .eyebrow{
-  display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:700;
-  letter-spacing:.12em;text-transform:uppercase;color:var(--amber-dark);
-  background:#FBE9DA;padding:6px 14px;border-radius:999px;margin-bottom:12px;font-family:'Poppins', sans-serif;
+  display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--amber-dark);background:#FBE9DA;padding:6px 14px;border-radius:999px;margin-bottom:10px;font-family:'Poppins',sans-serif;
 }
-.section-title{font-size:clamp(24px,4vw,36px);color:var(--ink);margin:0 0 8px;text-align:center;}
-.section-sub{max-width:640px;margin:0 auto 18px;text-align:center;font-size:14.5px;color:var(--muted);}
 .hero{text-align:center;}
-.hero h1{font-size:clamp(26px,4.4vw,40px);color:var(--ink);margin:0 0 12px;}
-
-.card{background:transparent;border:none;border-radius:0;box-shadow:none;padding:6px 0 0;}
+.hero h1{font-size:clamp(26px,4vw,40px);margin:0 0 10px;}
+.hero .lede{max-width:700px;margin:0 auto;font-size:15.5px;}
 .btn{
   border:none;border-radius:999px;padding:13px 24px;font-weight:600;font-size:15px;color:#fff;
-  background:linear-gradient(135deg,var(--primary),var(--primary-dark));
-  box-shadow:0 12px 24px -10px var(--shadow-btn);transition:transform .15s,box-shadow .15s;
+  background:linear-gradient(135deg,var(--primary),var(--primary-dark));box-shadow:0 12px 24px -10px var(--shadow-btn);
+  transition:transform .15s,box-shadow .15s,opacity .15s;
 }
 .btn:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 14px 28px -8px var(--shadow-btn);}
 .btn:disabled{opacity:.4;cursor:not-allowed;transform:none;box-shadow:none;}
-.btn.secondary{background:#fff;color:var(--primary-dark);border:1.5px solid var(--primary);box-shadow:none;text-align:left;}
-.btn.secondary.selected{border-color:var(--amber);background:#FBE9DA;color:var(--amber-dark);}
-.btn.secondary:disabled{opacity:.55;}
-.btn.ghost{background:transparent;color:var(--primary-dark);box-shadow:none;border:1.5px solid var(--primary);padding:10px 16px;}
-.btn.small{padding:9px 18px;font-size:13px;}
-.section-nav{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:26px;}
-
-/* ---- Chapter 1: the problem (plain text, no card/box) ---- */
-.problem-card{text-align:left;max-width:680px;margin:20px auto 0;}
-.problem-card p{margin:0 0 14px;font-size:15.5px;}
-.problem-card p:last-child{margin-bottom:0;}
-.problem-card b{color:var(--primary-deep);}
-.story-lines{
-  text-align:left;max-width:680px;margin:26px auto 0;background:transparent;
-  border:none;border-radius:0;padding:0;
-  display:flex;flex-direction:column;gap:10px;
+.btn.ghost{background:#fff;color:var(--primary-dark);box-shadow:none;border:1.5px solid var(--primary);}
+.btn.amber{background:linear-gradient(135deg,var(--amber),var(--amber-dark));box-shadow:0 12px 24px -10px rgba(201,111,31,.45);}
+.btn.small{padding:9px 18px;font-size:13.5px;}
+.btn.big{padding:15px 30px;font-size:17px;}
+.nav-row{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:26px;}
+.card{background:var(--card-bg);border:1px solid var(--glass-border);border-radius:var(--radius-lg);box-shadow:0 14px 30px -20px rgba(23,50,77,.35);}
+.chip{
+  background:#fff;border:1.5px solid var(--glass-border);border-radius:999px;padding:9px 16px;font-weight:600;font-size:13.5px;color:var(--ink);
+  transition:transform .12s,border-color .15s,background .15s;text-align:left;font-family:'Inter',sans-serif;
 }
-.story-lines p{font-size:15px;}
-.story-lines .highlight{color:var(--amber-dark);font-weight:700;}
-.rules-list{list-style:none;margin:20px auto 0;padding:0;max-width:560px;display:flex;flex-direction:column;gap:8px;}
-.rules-list li{font-size:14px;color:var(--muted);display:flex;gap:10px;align-items:flex-start;line-height:1.5;}
-.rules-list li::before{content:"\2715";color:var(--danger);font-weight:700;flex-shrink:0;}
-.rules-list li.ok::before{content:"\2022";color:var(--primary);}
-.cast-row{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin:22px 0 4px;}
-.cast-card{text-align:center;min-width:90px;}
-.cast-card .c-emoji{font-size:30px;display:block;margin-bottom:4px;}
-.cast-card .c-name{font-weight:700;font-size:13px;color:var(--primary-deep);font-family:'Poppins',sans-serif;}
-
-/* ---- game shell ---- */
-.game-shell{width:100%;max-width:1080px;margin:0 auto;display:flex;flex-direction:column;gap:14px;}
-.topbar{
-  display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;
-  background:transparent;border:none;padding:4px 0;
+.chip:hover:not(:disabled){transform:translateY(-1px);border-color:var(--primary);}
+.chip.on{border-color:var(--amber);background:#FBE9DA;color:var(--amber-dark);}
+.chip.right{background:var(--success-bg);border-color:var(--success-border);color:var(--success-text);}
+.chip.wrong{background:var(--error-bg);border-color:var(--error-border);color:var(--error-text);}
+.chip:disabled{cursor:default;}
+.feedback{margin-top:12px;font-size:14.5px;line-height:1.6;padding:12px 16px;border-radius:var(--radius-md);}
+.feedback.good{background:var(--success-bg);color:var(--success-text);}
+.feedback.bad{background:var(--error-bg);color:var(--error-text);}
+.feedback.info{background:rgba(74,155,209,.1);color:var(--primary-deep);}
+textarea,input[type=text]{
+  width:100%;border-radius:var(--radius-sm);border:1.5px solid var(--glass-border);padding:11px 14px;
+  font-family:inherit;font-size:14.5px;background:#fff;color:var(--ink);
 }
-.status-cluster{display:flex;align-items:center;gap:14px;flex-wrap:wrap;justify-content:center;}
-.game-note{
-  max-width:640px;margin:0 auto 14px;text-align:center;font-size:13.5px;color:var(--primary-deep);
-  background:rgba(74,155,209,0.08);border:1px dashed var(--glass-border);border-radius:var(--radius-md);
-  padding:10px 16px;
+textarea{min-height:70px;resize:vertical;}
+
+/* ---- Chapter 1: where it happens ---- */
+.where-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px;margin-top:26px;}
+.where-card{padding:16px 18px 18px;display:flex;flex-direction:column;gap:10px;}
+.where-card .mini{height:120px;display:flex;align-items:flex-end;justify-content:center;gap:4px;background:linear-gradient(#FFF8F0,#F3E8DA);border-radius:12px;padding:8px 6px 0;overflow:hidden;}
+.where-card .mini svg{height:100%;width:auto;}
+.where-card h3{font-size:16px;color:var(--primary-deep);}
+.where-card p{font-size:14px;}
+.where-card .reveal{display:none;background:#FBE9DA;color:var(--amber-dark);border-radius:10px;padding:10px 12px;font-weight:600;font-size:14px;line-height:1.5;}
+.where-card.open .reveal{display:block;animation:fade .3s;}
+.where-card.open .ask{display:none;}
+.done-before{display:inline-block;margin-top:10px;font-size:13px;font-weight:700;color:var(--success-text);background:var(--success-bg);padding:5px 12px;border-radius:999px;}
+
+/* ---- Chapter 2: your Sunday ---- */
+.cast-edit{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:16px;margin-top:22px;}
+.cast-slot{padding:14px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px;}
+.cast-slot svg{width:86px;height:auto;}
+.cast-slot .who{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);}
+.cast-slot.you{border-color:var(--primary);box-shadow:0 0 0 3px rgba(74,155,209,.18);}
+.cast-slot input{text-align:center;font-weight:600;}
+.rule-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:18px;}
+.rule{display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:14px;font-size:14px;line-height:1.45;color:var(--ink);font-weight:500;}
+.rule.no{background:#FBE1DC;}
+.rule.yes{background:#DCEAD8;}
+.rule .ic{width:30px;height:30px;flex-shrink:0;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff;font-family:'Poppins',sans-serif;}
+.rule.no .ic{background:var(--danger);} .rule.yes .ic{background:var(--success);}
+.choose{margin-top:28px;padding:22px;text-align:center;}
+.choose h2{font-size:clamp(19px,2.6vw,24px);margin-bottom:6px;}
+.choose .opts{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:14px;}
+.choose-scene{display:flex;justify-content:center;align-items:flex-end;gap:10px;height:130px;margin-bottom:8px;}
+.choose-scene svg{height:100%;width:auto;}
+
+/* ---- Chapter 3: the morning ---- */
+.morning-head{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:12px;}
+.morning-head h2{font-size:clamp(20px,2.8vw,28px);}
+.morning-head .eyebrow{margin-bottom:4px;}
+.morning-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,400px);gap:20px;align-items:start;}
+.morning-grid > .stage-col{position:sticky;top:12px;}
+@media(max-width:1000px){.morning-grid{grid-template-columns:1fr;}.morning-grid > .stage-col{position:static;}}
+.narr{display:flex;gap:10px;align-items:center;background:#fff;border:1px solid var(--glass-border);border-radius:var(--radius-md);padding:10px 14px;margin-bottom:10px;min-height:48px;}
+.narr .dot{width:10px;height:10px;border-radius:50%;background:var(--amber);flex-shrink:0;}
+.narr span{font-size:14.5px;color:var(--ink);font-weight:500;line-height:1.45;}
+.counters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px;}
+.counter{background:#fff;border:1px solid var(--glass-border);border-radius:999px;padding:6px 14px;font-size:13px;font-weight:600;color:var(--muted);display:flex;align-items:center;gap:8px;animation:fade .4s;}
+.counter b{font-family:'Poppins',sans-serif;font-size:16px;color:var(--amber-dark);}
+.stage{
+  position:relative;height:clamp(210px,min(44vh,62vw),360px);border-radius:18px;border:1px solid var(--glass-border);overflow:hidden;
+  background:linear-gradient(180deg,#FFF8F0 0%,#FDEFE0 70%,#E9D7C1 70%,#E2CDB3 100%);
 }
-.status-pill{font-size:13px;display:flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:#fff;border:1px solid var(--glass-border);}
-.status-pill.score{color:var(--amber-dark);font-weight:700;}
-
-.game-main{display:grid;grid-template-columns:1fr 220px;gap:14px;}
-@media(max-width:760px){.game-main{grid-template-columns:1fr;}.trail-panel{order:3;border-left:none;padding-left:0;border-top:1px dashed var(--glass-border);padding-top:14px;}}
-
-.explorer-panel{
-  background:transparent;border:none;border-radius:0;
-  padding:0;min-height:360px;display:flex;flex-direction:column;gap:16px;position:relative;
+.stage .zone{position:absolute;top:8px;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);transform:translateX(-50%);white-space:nowrap;}
+.stage .divider{position:absolute;top:0;bottom:30%;width:3px;background:#EAD9C6;}
+.prop{position:absolute;bottom:30%;transform:translateX(-50%);}
+.prop svg{display:block;width:100%;height:auto;}
+.prop.door{width:clamp(26px,3.6vw,46px);}
+.prop.fridge{width:clamp(48px,6.6vw,86px);}
+.prop.fridge.shake{animation:shake .5s;}
+@keyframes shake{0%,100%{transform:translateX(-50%);}25%{transform:translateX(calc(-50% - 5px)) rotate(-2deg);}75%{transform:translateX(calc(-50% + 5px)) rotate(2deg);}}
+.prop.shop{width:clamp(70px,10vw,140px);bottom:29%;}
+.road{position:absolute;bottom:21%;height:6px;border-top:3px dashed #C9B49B;}
+.road-label{position:absolute;bottom:23%;transform:translateX(-50%);font-size:11px;color:#9C8468;font-weight:700;white-space:nowrap;}
+.packets{position:absolute;bottom:calc(30% - 22px);transform:translateX(-50%);display:flex;gap:1px;height:20px;}
+.packets svg{height:20px;width:auto;animation:pop .35s cubic-bezier(.34,1.56,.64,1) both;}
+@keyframes pop{from{opacity:0;transform:translateY(8px) scale(.4);}to{opacity:1;transform:none;}}
+.wb{
+  position:absolute;bottom:calc(30% + 30px);transform:translateX(-50%) scale(.6);opacity:0;transition:.4s;
+  width:clamp(74px,10vw,130px);min-height:52px;background:#fff;border:4px solid #93A5AB;border-radius:6px;
+  font-family:'Caveat',cursive;font-size:clamp(14px,1.5vw,20px);line-height:1.05;color:#C0392B;text-align:center;padding:4px 4px 10px;
+  box-shadow:0 6px 12px -6px rgba(0,0,0,.3);
 }
-.dialogue-box{
-  display:flex;gap:12px;align-items:flex-start;background:var(--card-bg);
-  border:1px solid var(--glass-border);border-radius:var(--radius-md);padding:12px 14px;
+.wb::after{content:"";position:absolute;left:8px;right:8px;bottom:2px;height:4px;background:#C9D3D8;border-radius:2px;}
+.wb .wb-title{font-family:'Inter',sans-serif;font-size:8px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);font-weight:700;}
+.wb.show{opacity:1;transform:translateX(-50%) scale(1);}
+.wb.flash{box-shadow:0 0 0 6px rgba(234,140,54,.45);}
+.actor{
+  position:absolute;transform:translateX(-50%);transition:left 1.1s cubic-bezier(.4,0,.2,1);
+  width:clamp(36px,5.4vw,70px);text-align:center;
 }
-.dialogue-avatar{width:38px;height:38px;flex-shrink:0;border-radius:50%;background:radial-gradient(circle at 35% 30%,var(--violet),#C96F1F);display:flex;align-items:center;justify-content:center;font-size:18px;transition:transform .2s ease;}
-.dialogue-text{font-size:14px;color:var(--ink);line-height:1.5;}
-.dialogue-text .speaker{font-size:11px;color:var(--violet);display:block;margin-bottom:2px;letter-spacing:.05em;font-weight:700;}
-
-.current-folder-heading{display:flex;align-items:center;gap:10px;}
-.current-folder-heading .folder-icon-lg{font-size:26px;}
-.current-folder-heading h2{font-size:20px;}
-.current-folder-heading .fill-tag{font-size:13px;color:var(--muted);font-weight:600;font-family:'Inter',sans-serif;}
-.current-folder-heading .fill-tag b{color:var(--primary-deep);}
-
-.explorer-footer{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;}
-
-.trail-panel{
-  background:transparent;border:none;border-left:1px dashed var(--glass-border);border-radius:0;
-  padding:0 0 0 16px;display:flex;flex-direction:column;gap:10px;max-height:520px;
+.actor .fig svg{width:100%;height:auto;display:block;}
+.actor.walking .fig{animation:bob .32s ease-in-out infinite;}
+@keyframes bob{0%,100%{transform:translateY(0);}50%{transform:translateY(-4px);}}
+.actor .tag{font-size:10.5px;font-weight:700;color:var(--primary-deep);background:rgba(255,255,255,.85);border-radius:6px;padding:1px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:90px;margin:1px auto 0;display:inline-block;}
+.actor.you .tag{background:var(--primary-dark);color:#fff;}
+.actor .bubble{
+  position:absolute;bottom:100%;left:50%;transform:translateX(-50%);margin-bottom:6px;background:#fff;border:1.5px solid var(--glass-border);
+  border-radius:12px;padding:6px 10px;font-size:12.5px;font-weight:600;color:var(--ink);width:max-content;max-width:180px;line-height:1.3;
+  box-shadow:0 6px 14px -6px rgba(0,0,0,.25);opacity:0;transition:opacity .2s;pointer-events:none;z-index:30;
 }
-.trail-panel .trail-label{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;text-align:center;font-weight:700;}
-.tree-scroll{flex:1;overflow-y:auto;overflow-x:hidden;padding-right:2px;}
-@keyframes treePop{from{opacity:0;transform:translateX(-6px);}to{opacity:1;transform:translateX(0);}}
-.log-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column-reverse;gap:2px;}
-.log-entry{padding:5px 0;font-size:12px;color:var(--muted);line-height:1.4;border-bottom:1px dashed var(--glass-border);animation:treePop .3s ease both;}
-.log-entry:first-child{border-bottom:none;}
-.log-entry.log-nomilk{color:var(--danger);}
-.log-entry.log-trip{color:var(--amber-dark);font-weight:700;}
-.log-entry.log-buy{color:var(--success);font-weight:700;}
-.log-entry.log-board{color:var(--amber-dark);font-weight:700;}
-.log-entry.log-skip{color:var(--primary-dark);}
+.actor .bubble::after{content:"";position:absolute;top:100%;left:50%;transform:translateX(-50%);border:6px solid transparent;border-top-color:#fff;}
+.actor .bubble.show{opacity:1;}
+.steps-col{display:flex;flex-direction:column;gap:14px;}
+.panel{display:none;padding:18px;}
+.panel.show{display:block;animation:fade .4s;}
+.panel h3{font-size:17px;color:var(--primary-deep);margin-bottom:8px;}
+.panel p{font-size:14px;}
+.pouch-row{display:flex;gap:4px;flex-wrap:wrap;margin:10px 0;}
+.pouch-row svg{height:46px;width:auto;}
+.blame-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;}
+.blame-btn{background:#fff;border:2px solid var(--glass-border);border-radius:14px;padding:6px 8px 8px;width:78px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11.5px;font-weight:700;color:var(--primary-deep);transition:.15s;}
+.blame-btn svg{width:46px;height:auto;}
+.blame-btn:hover{border-color:var(--amber);transform:translateY(-2px);}
+.blame-btn.tapped{border-color:var(--amber);background:#FBE9DA;}
+.blame-btn.nobody{justify-content:center;font-size:13px;color:var(--amber-dark);}
+.thought{position:relative;background:#fff;border:2px solid var(--glass-border);border-radius:22px;padding:12px 16px;font-size:14px;color:var(--ink);line-height:1.55;margin-top:14px;}
+.thought::before,.thought::after{content:"";position:absolute;background:#fff;border:2px solid var(--glass-border);border-radius:50%;}
+.thought::before{width:14px;height:14px;left:26px;top:-12px;}
+.thought::after{width:8px;height:8px;left:18px;top:-22px;}
+.thought b{color:var(--primary-deep);}
+.idea-chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0;}
+.idea-chips .chip{font-size:12.5px;padding:7px 13px;}
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0;}
+.compare .col{border-radius:14px;padding:12px;text-align:center;}
+.compare .col.bad{background:#FBE1DC;} .compare .col.good{background:#DCEAD8;}
+.compare .col h4{margin:0 0 6px;font-family:'Poppins',sans-serif;font-size:13px;}
+.compare .big{font-family:'Poppins',sans-serif;font-size:28px;font-weight:800;}
+.compare .col.bad .big{color:var(--error-text);} .compare .col.good .big{color:var(--success-text);}
+.compare .pouch-row{justify-content:center;}
+.compare .pouch-row svg{height:34px;}
+.compare small{display:block;font-size:12px;color:var(--muted);}
+details.log{margin-top:12px;background:#fff;border:1px solid var(--glass-border);border-radius:var(--radius-md);padding:10px 14px;}
+details.log summary{cursor:pointer;font-weight:700;font-size:13.5px;color:var(--primary-dark);font-family:'Poppins',sans-serif;}
+details.log ol{margin:10px 0 0;padding-left:22px;max-height:240px;overflow:auto;}
+details.log li{font-size:13px;color:var(--muted);padding:3px 0;line-height:1.4;}
+details.log li.bad{color:var(--error-text);} details.log li.good{color:var(--success-text);font-weight:600;} details.log li.trip{color:var(--amber-dark);font-weight:600;}
 
-/* ---- the kitchen scene ---- */
-.kitchen{width:100%;}
-.fridge-panel{
-  background:var(--card-bg);border:1px solid var(--glass-border);border-radius:var(--radius-md);
-  padding:14px 18px;text-align:center;margin-bottom:14px;transition:transform .2s;
+/* ---- Chapter 4: reflection ---- */
+.reflect-wrap{max-width:1100px;margin:22px auto 0;}
+.think-stage{display:grid;grid-template-columns:1fr 1fr;gap:clamp(10px,4vw,60px);align-items:end;padding:22px clamp(12px,3vw,34px) 0;background:linear-gradient(#FFF8F0 0 78%,#E9D7C1 78%);border-radius:20px;border:1px solid var(--glass-border);}
+.thinker{display:flex;flex-direction:column;align-items:center;gap:6px;}
+.thinker svg.person{width:clamp(80px,12vw,130px);height:auto;}
+.thinker .tag{font-weight:700;font-size:13px;color:var(--primary-deep);background:#fff;border-radius:8px;padding:2px 8px;margin-bottom:10px;}
+.cloud{
+  position:relative;background:#fff;border:2px solid var(--glass-border);border-radius:30px;padding:16px 20px;font-size:15px;line-height:1.5;
+  color:var(--ink);font-weight:600;min-height:84px;width:100%;display:flex;align-items:center;justify-content:center;text-align:center;margin-bottom:22px;
+  box-shadow:0 10px 24px -16px rgba(23,50,77,.4);
 }
-.fridge-panel.shake{animation:fridgeShake .5s ease;}
-@keyframes fridgeShake{0%,100%{transform:translateX(0);}20%{transform:translateX(-6px) rotate(-1deg);}40%{transform:translateX(6px) rotate(1deg);}60%{transform:translateX(-4px);}80%{transform:translateX(4px);}}
-.fridge-icon-row{font-size:32px;margin-bottom:2px;transition:transform .25s ease;}
-.fridge-icon-row.opened{transform:scale(1.15) rotate(-4deg);}
-.milk-cartons{font-size:20px;min-height:28px;letter-spacing:2px;}
-.milk-cartons span{display:inline-block;animation:cartonPop .35s cubic-bezier(.34,1.56,.64,1) both;}
-@keyframes cartonPop{from{opacity:0;transform:translateY(8px) scale(.5);}to{opacity:1;transform:translateY(0) scale(1);}}
-.milk-count-text{font-size:12.5px;font-weight:700;color:var(--primary-deep);margin-top:4px;}
-.whiteboard{
-  display:none;background:#fdfdfd;border:3px solid var(--amber);border-radius:var(--radius-sm);padding:8px 14px;
-  margin:0 auto 12px;max-width:260px;text-align:center;box-shadow:0 8px 16px -8px rgba(23,50,77,.25);
-}
-.whiteboard.show{display:block;animation:sectionFade .4s;}
-.whiteboard.flash{animation:boardFlash .6s ease;}
-@keyframes boardFlash{0%,100%{box-shadow:0 8px 16px -8px rgba(23,50,77,.25);}50%{box-shadow:0 0 0 6px rgba(234,140,54,.35);}}
-.whiteboard .wb-title{font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--faint);margin-bottom:3px;font-weight:700;}
-.whiteboard .wb-text{font-size:14px;color:var(--ink);font-weight:700;font-family:'Poppins',sans-serif;}
+.cloud::before,.cloud::after{content:"";position:absolute;background:#fff;border:2px solid var(--glass-border);border-radius:50%;left:50%;}
+.cloud::before{width:18px;height:18px;bottom:-16px;transform:translateX(-50%);}
+.cloud::after{width:10px;height:10px;bottom:-30px;transform:translateX(-10%);}
+.cloud.empty{color:var(--faint);font-weight:500;font-style:italic;}
+.cloud.mine{border-color:var(--primary);}
+.reflect-controls{max-width:820px;margin:18px auto 0;text-align:center;}
+.reflect-controls .opts{display:flex;flex-direction:column;gap:8px;align-items:stretch;margin:12px 0;}
+.reflect-controls .opts .chip{border-radius:14px;}
+.keep{margin-top:12px;font-size:14.5px;color:var(--primary-deep);background:rgba(74,155,209,.1);border-radius:12px;padding:10px 14px;}
+.dots{display:flex;justify-content:center;gap:8px;margin-top:14px;}
+.dots span{width:10px;height:10px;border-radius:50%;background:var(--glass-border);}
+.dots span.on{background:var(--amber);}
+.summary-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-top:20px;}
+.summary-grid .card{padding:16px;}
+.summary-grid .q{font-size:13px;color:var(--muted);font-weight:600;margin-bottom:8px;}
 
-.friend-row{
-  display:grid;grid-template-columns:100px 1fr;gap:10px;align-items:center;
-  background:var(--card-bg);border:1px solid var(--glass-border);border-radius:var(--radius-md);
-  padding:9px 14px;margin-bottom:8px;transition:border-color .2s,box-shadow .2s;
-}
-.friend-row.active-row{border-color:var(--primary);box-shadow:0 0 0 2px rgba(74,155,209,.18);}
-.friend-info{display:flex;align-items:center;gap:8px;}
-.f-avatar{font-size:22px;}
-.f-name{font-weight:700;font-size:13px;color:var(--primary-deep);font-family:'Poppins',sans-serif;}
-.friend-track{position:relative;height:32px;background:var(--bg-3);border-radius:10px;overflow:hidden;}
-.track-stop{position:absolute;top:50%;translate:-50% -50%;font-size:14px;opacity:.55;}
-.track-stop.home{left:8%;} .track-stop.fridge{left:50%;} .track-stop.shop{left:92%;}
-.path-marker{
-  position:absolute;top:50%;left:8%;translate:-50% -50%;font-size:20px;
-  transition:left 1s cubic-bezier(.4,0,.2,1);z-index:2;filter:drop-shadow(0 2px 3px rgba(0,0,0,.2));
-}
-.path-marker.walking{animation:walkBounce .3s ease-in-out infinite;}
-@keyframes walkBounce{0%,100%{transform:translateY(-50%) translateY(0);}50%{transform:translateY(-50%) translateY(-4px);}}
-.friend-status{grid-column:2;font-size:11.5px;font-weight:600;color:var(--muted);min-height:16px;margin-top:2px;}
+/* ---- Chapter 5: concept ---- */
+.ccr{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin:24px 0;}
+.ccr .card{padding:16px;text-align:center;}
+.ccr .n{width:34px;height:34px;border-radius:50%;margin:0 auto 8px;display:flex;align-items:center;justify-content:center;background:var(--amber);color:#fff;font-weight:800;font-family:'Poppins',sans-serif;}
+.ccr h3{font-size:16px;color:var(--primary-deep);margin-bottom:4px;}
+.ccr p{font-size:13.5px;}
+.concept-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:20px;}
+@media(max-width:480px){.concept-cols{grid-template-columns:1fr;}}
+.concept-cols > .card{padding:20px;}
+.concept-table{width:100%;border-collapse:collapse;font-size:13.5px;}
+.concept-table th{text-align:left;font-family:'Poppins',sans-serif;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--primary-dark);padding:8px;border-bottom:2px solid var(--glass-border);}
+.concept-table td{padding:9px 8px;border-bottom:1px dashed var(--glass-border);}
+.concept-table td.tech{font-weight:700;color:var(--amber-dark);}
+.apply-list{display:flex;flex-direction:column;gap:10px;}
+.apply-item{display:flex;gap:12px;align-items:flex-start;}
+.apply-item .ico{width:44px;flex-shrink:0;}
+.apply-item b{color:var(--primary-deep);}
+.apply-item p{font-size:13.5px;}
+.takeaways p{font-size:14px;margin-bottom:10px;}
+.takeaways b{color:var(--primary-deep);}
 
-/* ---- completion / stats ---- */
-.result-card{max-width:560px;width:100%;margin:0 auto;text-align:center;display:flex;flex-direction:column;align-items:center;gap:16px;}
-.result-icon{font-size:56px;}
-.stat-row{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;width:100%;}
-.stat-chip{background:var(--card-bg);border:1px solid var(--glass-border);border-radius:var(--radius-md);padding:12px 18px;min-width:110px;}
-.stat-chip .num{font-size:20px;color:var(--amber-dark);font-weight:800;}
-.stat-chip .lbl{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;}
+/* ---- Chapter 6: quiz ---- */
+.quiz-box{max-width:1000px;margin:20px auto 0;padding:clamp(16px,3vw,28px);}
+.quiz-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap;}
+.quiz-top .qn{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--amber-dark);}
+.quiz-bar{height:6px;background:var(--bg-3);border-radius:3px;overflow:hidden;flex:1;max-width:260px;}
+.quiz-bar span{display:block;height:100%;background:var(--amber);transition:width .3s;}
+.quiz-box h2{font-size:clamp(18px,2.4vw,22px);margin-bottom:12px;color:var(--ink);line-height:1.35;}
+.quiz-opts{display:flex;flex-direction:column;gap:8px;margin-top:12px;}
+.quiz-opts .chip{border-radius:14px;padding:12px 16px;font-size:14.5px;}
+.offices{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.office{border-radius:14px;padding:12px;text-align:center;background:var(--bg-3);font-size:13.5px;font-weight:600;color:var(--primary-deep);}
+.office svg{height:70px;width:auto;display:block;margin:0 auto 6px;}
+.say-scene{display:flex;align-items:flex-end;gap:14px;}
+.say-scene svg.person{width:90px;flex-shrink:0;}
+.say-scene .speech{background:#fff;border:2px solid var(--glass-border);border-radius:18px;padding:12px 16px;font-size:15px;font-weight:600;color:var(--ink);margin-bottom:40px;position:relative;}
+.sort-list{display:flex;flex-direction:column;gap:8px;}
+.sort-item{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;background:var(--bg-3);border-radius:12px;padding:10px 12px;font-size:14px;font-weight:500;}
+.sort-item .tg{display:flex;gap:6px;}
+.sort-item .chip{padding:7px 12px;font-size:12.5px;}
+.sort-item .mark{font-weight:800;margin-left:6px;}
+@media(max-width:560px){.sort-item{grid-template-columns:1fr;}}
+.comic{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:8px 0;}
+.frame{background:linear-gradient(#FFF8F0 0 75%,#E9D7C1 75%);border:2px solid var(--glass-border);border-radius:14px;padding:8px;min-height:170px;display:flex;flex-direction:column;opacity:.15;transition:opacity .4s;}
+.frame.on{opacity:1;}
+.frame .cap{font-size:12.5px;font-weight:600;color:var(--ink);margin-bottom:4px;line-height:1.35;}
+.frame .pic{flex:1;display:flex;align-items:flex-end;justify-content:center;gap:4px;position:relative;}
+.frame .pic svg{height:86px;width:auto;}
+.frame .mini-wb{font-family:'Caveat',cursive;color:#C0392B;background:#fff;border:3px solid #93A5AB;border-radius:4px;padding:2px 5px;font-size:14px;line-height:1;align-self:center;max-width:80px;text-align:center;}
+.timeline svg{width:100%;height:auto;display:block;}
+.tl-block{cursor:default;}
+.tl-pick{cursor:pointer;}
+.tl-pick:hover rect{stroke:var(--amber);stroke-width:3;}
+.tl-pick.sel rect{stroke:var(--amber-dark);stroke-width:4;}
+#tl-b{transition:transform 1.2s cubic-bezier(.4,0,.2,1);}
+.score-card{text-align:center;}
+.score-big{font-family:'Poppins',sans-serif;font-size:clamp(44px,8vw,64px);font-weight:800;color:var(--amber-dark);line-height:1;}
+.score-list{list-style:none;padding:0;margin:16px auto;max-width:560px;text-align:left;}
+.score-list li{padding:8px 0;border-bottom:1px dashed var(--glass-border);font-size:14px;display:flex;gap:10px;}
+.score-list .ok{color:var(--success);font-weight:800;} .score-list .no{color:var(--danger);font-weight:800;}
 
-/* ---- inline quiz + challenge (embedded in the game) ---- */
-.inline-panel{display:none;margin-top:16px;background:var(--card-bg);border:1px solid var(--glass-border);
-  border-radius:var(--radius-md);padding:20px;text-align:center;}
-.inline-panel.show{display:block;animation:sectionFade .4s;}
-.inline-panel h3{margin:0 0 12px;font-size:16.5px;color:var(--primary-deep);}
-.quiz-choices{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-bottom:14px;}
-.quiz-choices button{background:#fff;border:1.5px solid var(--glass-border);border-radius:999px;padding:10px 18px;font-weight:700;color:var(--ink);font-size:13.5px;transition:transform .12s,border-color .15s;}
-.quiz-choices button:hover:not(:disabled){transform:translateY(-1px);border-color:var(--primary);}
-.quiz-choices button.picked-wrong{background:var(--error-bg);border-color:var(--error-border);color:var(--error-text);}
-.quiz-choices button.picked-right{background:var(--success-bg);border-color:var(--success-border);color:var(--success-text);}
-.quiz-feedback{font-size:13.5px;font-weight:600;color:var(--ink);min-height:20px;margin-bottom:6px;}
+/* ---- finished ---- */
+.finish{max-width:760px;margin:30px auto 0;padding:30px;text-align:center;}
+.finish .trophy{width:110px;margin:0 auto 8px;}
+.finish ul{text-align:left;font-size:14px;color:var(--muted);line-height:1.6;}
 
-.challenge-box textarea{
-  width:100%;min-height:64px;border-radius:var(--radius-sm);border:1.5px solid var(--glass-border);padding:12px 14px;
-  font-family:inherit;font-size:14px;resize:vertical;background:#fff;color:var(--ink);margin-top:10px;
-}
-.idea-chips{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:10px;}
-.idea-chip{background:#FBE9DA;border:1.5px solid var(--amber);border-radius:999px;padding:6px 14px;font-size:12px;font-weight:700;color:var(--amber-dark);}
-.challenge-response{display:none;margin-top:14px;font-size:13.5px;color:var(--primary-deep);font-weight:600;}
-.challenge-response.show{display:block;animation:sectionFade .3s;}
-
-/* ---- control bar ---- */
-.control-bar{
-  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;
-  background:transparent;border:none;border-top:1px dashed var(--glass-border);padding:16px 0 0;
-}
-.control-group{display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
-.control-btn{
-  border:1.5px solid var(--primary);background:#fff;color:var(--primary-dark);border-radius:999px;padding:9px 18px;
-  font-weight:700;font-size:13.5px;display:flex;align-items:center;gap:7px;font-family:inherit;
-  transition:transform .12s,background .15s,border-color .15s,opacity .15s;
-}
-.control-btn:hover:not(:disabled){transform:translateY(-1px);border-color:var(--amber);}
-.control-btn:disabled{opacity:.35;cursor:not-allowed;}
-.control-btn.play{background:var(--primary-dark);color:#fff;border-color:transparent;}
-.control-btn.pause{background:var(--amber);color:#fff;border-color:transparent;}
-.control-btn.reset{
-  position:relative;background:transparent;color:var(--danger);border-color:var(--danger);
-  animation:resetGlow 2.2s ease-in-out infinite;
-}
-@keyframes resetGlow{0%,100%{box-shadow:0 0 0 0 rgba(217,113,79,.4);}50%{box-shadow:0 0 0 8px rgba(217,113,79,0);}}
-.control-btn.reset .r-spin{display:inline-block;transition:transform .4s;}
-.control-btn.reset:hover .r-spin{transform:rotate(180deg);}
-
-.speed-control{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);background:#fff;border:1px solid var(--glass-border);border-radius:10px;padding:6px 10px;}
-.speed-control button{width:24px;height:24px;border-radius:50%;border:1px solid var(--glass-border);background:var(--bg-3);color:var(--primary-dark);font-weight:700;line-height:1;display:flex;align-items:center;justify-content:center;font-size:14px;}
-.speed-control button:hover:not(:disabled){border-color:var(--amber);}
-.speed-control button:disabled{opacity:.3;cursor:not-allowed;}
-.speed-value{min-width:34px;text-align:center;color:var(--amber-dark);font-weight:700;}
-
-/* ---- overlays / achievement toast ---- */
-.overlay{position:fixed;inset:0;background:rgba(31,46,55,0.45);backdrop-filter:blur(3px);display:none;align-items:center;justify-content:center;z-index:50;padding:20px;}
-.overlay.active{display:flex;animation:sectionFade .3s ease both;}
-.overlay-card{background:#fdfffe;border:1px solid var(--glass-border);border-radius:var(--radius-lg);padding:30px;max-width:460px;width:100%;text-align:center;display:flex;flex-direction:column;gap:16px;box-shadow:0 20px 50px -20px rgba(23,50,77,.4);}
-.overlay-card h2{font-size:24px;}
-.overlay-card p{color:var(--muted);font-size:14.5px;line-height:1.55;}
-
-.achv-toast{
-  position:fixed;top:-90px;left:50%;transform:translateX(-50%);background:#fff;border:1px solid var(--amber);
-  border-radius:999px;padding:12px 22px;display:flex;align-items:center;gap:10px;font-size:14px;font-weight:700;
-  box-shadow:0 20px 50px -20px rgba(23,50,77,.4);z-index:80;transition:top .4s cubic-bezier(.2,.9,.3,1.3);
-}
-.achv-toast.show{top:20px;}
-
-#confetti-canvas{position:fixed;inset:0;pointer-events:none;z-index:900;}
-
-/* ---- open question cards: reflection + exercise ---- */
-.qgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:8px;}
-.qcard{
-  background:var(--card-bg);border:1px solid var(--glass-border);border-radius:18px;
-  padding:22px 20px 20px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
-  box-shadow:0 14px 30px -18px rgba(23,50,77,.3);min-height:190px;display:flex;flex-direction:column;gap:10px;
-  transition:transform .18s,box-shadow .18s;
-}
-.qcard:hover{transform:translateY(-3px);box-shadow:0 18px 34px -16px rgba(23,50,77,.38);}
-.qcard .q-num{font-weight:800;font-size:13px;color:var(--primary);letter-spacing:.03em;}
-.qcard .q-text{font-size:14.5px;color:var(--ink);line-height:1.6;font-weight:600;}
-@media(max-width:900px){.qgrid{grid-template-columns:repeat(2,1fr);}}
-@media(max-width:640px){.qgrid{grid-template-columns:1fr;}.qcard{min-height:auto;padding:18px 18px 16px;}}
-.qcard.qcard-wide{grid-column:1 / -1;min-height:auto;}
-.race-layout{display:flex;gap:22px;align-items:center;flex-wrap:wrap;}
-.race-svg{width:100%;max-width:280px;flex-shrink:0;}
-.race-label{font-size:11px;fill:var(--muted);font-weight:700;}
-.race-bar-a{fill:var(--primary);opacity:.85;}
-.race-bar-b{fill:var(--amber);opacity:.85;}
-.race-overlap{fill:var(--danger);opacity:.35;}
-.race-questions{flex:1;min-width:220px;display:flex;flex-direction:column;gap:10px;}
-
-.cs-Laboratory-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 10px 20px;
-  background-color: #2B6FA3; /* Modern professional blue */
-  color: #ffffff;            /* White text */
-  text-decoration: none;     /* Removes standard underline */
-  font-family: system-ui, -apple-system, sans-serif;
-  font-weight: 600;
-  font-size: 14px;
-  border-radius: 6px;        /* Smooth rounded corners */
-  transition: all 0.2s ease-in-out;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-}
-
-/* Hover effect */
-.cs-Laboratory-link:hover {
-  background-color: #2B6FA3; /* Darker blue on hover */
-  transform: translateY(-1px);
-  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.12);
-}
-
-/* Optional arrow animation */
-.cs-Laboratory-link:hover .arrow {
-  transform: translateX(-3px);
-}
-
-.arrow {
-  transition: transform 0.2s ease;
-  font-size: 16px;
-}
-
-/* ---- Chapter 5: the concept, one continuous flow of plain text ---- */
-.learning-flow{max-width:640px;margin:0 auto;text-align:left;}
-.learning-flow > * + *{margin-top:22px;padding-top:22px;border-top:1px dashed var(--glass-border);}
-.sync-summary{text-align:left;}
-.sync-summary-lead{font-size:14.5px;color:var(--ink);line-height:1.6;margin-bottom:8px;}
-.sync-summary ul{margin:0 0 10px;padding-left:20px;display:flex;flex-direction:column;gap:6px;}
-.sync-summary li{font-size:13.5px;color:var(--muted);line-height:1.55;}
-.sync-summary strong{color:var(--amber-dark);}
-.concept-table{width:100%;border-collapse:collapse;margin-top:12px;font-size:13px;}
-.concept-table th{text-align:left;font-family:'Poppins',sans-serif;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--primary-dark);padding:8px 10px;border-bottom:2px solid var(--glass-border);}
-.concept-table td{padding:9px 10px;border-bottom:1px dashed var(--glass-border);color:var(--ink);}
-.concept-table tr:last-child td{border-bottom:none;}
-.concept-table td.story-col{color:var(--muted);}
-.concept-table td.tech-col{font-weight:700;color:var(--amber-dark);}
-
-.key-learnings h3{font-size:16px;margin-bottom:12px;color:var(--primary-deep);text-align:center;}
-.key-learnings p{font-size:13.5px;color:var(--muted);line-height:1.6;margin-bottom:12px;}
-.key-learnings p:last-child{margin-bottom:0;}
-.key-learnings b{color:var(--primary-deep);}
-
-.hidden{display:none!important;}
-
-@media(max-width:640px){
-  .wrap{padding:96px 14px 50px;}
-  .friend-row{grid-template-columns:1fr;}
-  .friend-status{grid-column:1;}
-}
+/* ---- overlay, confetti ---- */
+.overlay{position:fixed;inset:0;background:rgba(31,46,55,.45);backdrop-filter:blur(3px);display:none;align-items:center;justify-content:center;z-index:50;padding:20px;}
+.overlay.active{display:flex;animation:fade .3s;}
+.overlay .card{padding:28px;max-width:460px;width:100%;text-align:center;}
+.overlay h2{font-size:22px;margin-bottom:8px;}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:900;}
 </style>
 </head>
 <body>
-<canvas id="confetti-canvas"></canvas>
+<canvas id="confetti"></canvas>
 
-
+<!-- Shared drawings used by many pictures on the page -->
+<svg width="0" height="0" style="position:absolute;overflow:hidden" aria-hidden="true">
+  <defs>
+    <symbol id="sym-pouch" viewBox="0 0 40 52">
+      <path d="M7 9 L33 9 L36 44 Q20 51 4 44 Z" fill="#FFFFFF" stroke="#7FB0D6" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M7 9 L33 9 L34 19 L6 19 Z" fill="#2B6FA3"/>
+      <path d="M7 3 L33 3 L33 9 L7 9 Z" fill="#CFE3F2"/>
+      <path d="M7 6 l3 -3 l3 3 l3 -3 l3 3 l3 -3 l3 3 l3 -3 l3 3 l3 -3" stroke="#7FB0D6" fill="none" stroke-width="1.2"/>
+      <text x="20" y="16.6" text-anchor="middle" font-family="Poppins,sans-serif" font-weight="700" font-size="5.5" fill="#fff">FRESH</text>
+      <text x="20" y="32" text-anchor="middle" font-family="Poppins,sans-serif" font-weight="800" font-size="9.5" fill="#2B6FA3">MILK</text>
+      <path d="M20 35 q-3.5 4.5 0 7 q3.5 -2.5 0 -7z" fill="#4A9BD1"/>
+    </symbol>
+    <symbol id="sym-cup" viewBox="0 0 40 40">
+      <path d="M14 4 q-3 4 0 7 M21 3 q-3 4 0 8" stroke="#B9A595" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+      <path d="M5 14 h24 v9 a12 12 0 0 1 -24 0z" fill="#fff" stroke="#C96F1F" stroke-width="2"/>
+      <ellipse cx="17" cy="14.5" rx="11" ry="2.5" fill="#C98B4F"/>
+      <path d="M29 17 a6 6 0 0 1 0 11" stroke="#C96F1F" stroke-width="2.5" fill="none"/>
+    </symbol>
+  </defs>
+</svg>
 
 <div class="wrap">
 
-  <div class="stepper" id="stepper">
-    <div class="step-item active" id="step-1"><span class="step-line"></span><span class="step-circle">1</span><span class="step-label">The Problem</span></div>
-    <div class="step-item" id="step-2"><span class="step-line"></span><span class="step-circle">2</span><span class="step-label">The Story</span></div>
-    <div class="step-item" id="step-3"><span class="step-line"></span><span class="step-circle">3</span><span class="step-label">The Morning</span></div>
-    <div class="step-item" id="step-4"><span class="step-line"></span><span class="step-circle">4</span><span class="step-label">Reflection</span></div>
-    <div class="step-item" id="step-5"><span class="step-line"></span><span class="step-circle">5</span><span class="step-label">The Concept</span></div>
-    <div class="step-item" id="step-6"><span class="step-line"></span><span class="step-circle">6</span><span class="step-label">Exercise</span></div>
+  <div class="topline">
+    <a href="../../index.html" class="cs-Laboratory-link"><span class="arrow">←</span> CSE Concept Laboratory</a>
+    <nav class="stepper" id="stepper" aria-label="Chapters"></nav>
   </div>
 
-  <!-- ================= CHAPTER 1: THE PROBLEM (plain text, no card/box) ================= -->
-  <section class="section active-view" id="sec-puzzle">
+  <!-- ============ CHAPTER 1: WHERE IT HAPPENS ============ -->
+  <section class="section" id="sec-1">
     <div class="hero">
-      <span class="eyebrow">Chapter 1 &middot; The Problem</span>
-      <h1>🥛 Communication is the Key</h1>
+      <span class="eyebrow">Chapter 1 · Where It Happens</span>
+      <h1>Two people. One thing. The same moment.</h1>
+      <p class="lede">You run into this every day without noticing. Tap each situation below and think: <b>what could go wrong?</b></p>
+      <span class="done-before hidden" id="done-before">✓ You've finished this case study before. Have another go!</span>
     </div>
-    <div class="problem-card">
-      <p>Think about a few people sharing one thing, like a fridge, a printer or a bank account. Each person can only go by what <b>they see right now</b>. They have no idea what the others are doing at the same moment.</p>
-      <p>So everyone decides on their own, often at nearly the same time. Each decision makes sense by itself. The trouble starts when you put them all together.</p>
-      <p>What would help is one simple thing everyone can check before acting, something that says "this is already being taken care of." Without it, good intentions just end up as wasted effort.</p>
-      <p>Let's see how this plays out on an ordinary Sunday morning 👇</p>
-    </div>
-    <div class="section-nav">
-      <button class="btn" id="btn-puzzle-continue">Continue to the Story ➜</button>
+    <div class="where-grid" id="where-grid"></div>
+    <div class="nav-row">
+      <button class="btn" id="btn-1-next" disabled>Open at least two situations</button>
     </div>
   </section>
 
-  <!-- ================= CHAPTER 2: THE STORY ================= -->
-  <section class="section" id="sec-briefing">
+  <!-- ============ CHAPTER 2: YOUR SUNDAY ============ -->
+  <section class="section" id="sec-2">
     <div class="hero">
-      <span class="eyebrow">Chapter 2 &middot; Sunday Morning Tea</span>
-      <h1>Four Friends, One Fridge</h1>
+      <span class="eyebrow">Chapter 2 · Your Sunday</span>
+      <h1>It's Sunday morning, and you want tea.</h1>
+      <p class="lede">You share a flat with three friends. First, who's who? Type your name and your flatmates' names, or roll random ones.</p>
     </div>
 
-    <div class="cast-row">
-      <div class="cast-card"><span class="c-emoji">🧑</span><span class="c-name">Aman</span></div>
-      <div class="cast-card"><span class="c-emoji">👨</span><span class="c-name">Ravi</span></div>
-      <div class="cast-card"><span class="c-emoji">👩</span><span class="c-name">Neha</span></div>
-      <div class="cast-card"><span class="c-emoji">👧</span><span class="c-name">Priya</span></div>
+    <div class="cast-edit" id="cast-edit"></div>
+    <div class="nav-row" style="margin-top:14px;">
+      <button class="btn ghost small" id="btn-roll">🎲 Roll new flatmate names</button>
     </div>
 
-    <div class="story-lines" id="intro-story-lines"><!-- filled by JS --></div>
+    <div class="prose">
+      <h3 style="text-align:center;margin-top:30px;font-size:18px;">How this flat works on a Sunday morning</h3>
+      <div class="rule-grid">
+        <div class="rule no"><span class="ic">✕</span>Everyone wakes up at a different time. Nobody wants to wake the others.</div>
+        <div class="rule no"><span class="ic">✕</span>Phones are charging in the hall, so no calls or texts.</div>
+        <div class="rule no"><span class="ic">✕</span>You can't see what anyone else is doing right now.</div>
+        <div class="rule yes"><span class="ic">✓</span>Anyone can open the fridge and look for milk.</div>
+        <div class="rule yes"><span class="ic">✓</span>The dairy shop is a 10-minute walk, and there's always a queue.</div>
+        <div class="rule yes"><span class="ic">✓</span>Everyone wants their tea as soon as they can.</div>
+      </div>
+    </div>
 
-    <ul class="rules-list">
-      <li>Nobody can call, text, or shout to anyone else in the flat.</li>
-      <li>Nobody knows what anyone else is doing at this exact moment.</li>
-      <li class="ok">Anyone can open the fridge and check for milk, anytime.</li>
-      <li class="ok">If the fridge has no milk, that person can walk to the shop and buy some.</li>
-      <li class="ok">Everyone just wants their tea, as fast as possible.</li>
-    </ul>
+    <div class="card choose prose">
+      <div class="choose-scene" id="choose-scene"></div>
+      <h2>You open the fridge. There's no milk. What do you do?</h2>
+      <p>Pick what you'd honestly do. You'll play it out in a moment.</p>
+      <div class="opts" id="choice-opts">
+        <button class="chip" data-choice="buy">🚶 Walk to the shop and buy some</button>
+        <button class="chip" data-choice="wait">⏳ Wait. Someone else will probably go.</button>
+        <button class="chip" data-choice="skip">🛏️ Forget it. No tea today.</button>
+      </div>
+      <p class="feedback info hidden" id="choice-fb"></p>
+    </div>
 
-    <div class="section-nav">
-      <button class="btn ghost" id="btn-briefing-back">⬅ Back to the Problem</button>
-      <button class="btn" id="btn-briefing-start">Start the Morning ▶</button>
+    <div class="nav-row">
+      <button class="btn ghost" id="btn-2-back">⬅ Back</button>
+      <button class="btn" id="btn-2-next" disabled>Start the morning ▶</button>
     </div>
   </section>
 
-  <!-- ================= CHAPTER 3: THE MORNING (game) ================= -->
-  <section class="section" id="sec-search">
-    <span class="eyebrow" style="display:block;text-align:center;margin:0 auto 6px;width:fit-content;">Chapter 3 &middot; The Morning</span>
-    <h2 class="section-title" id="game-title">How the Morning Went</h2>
-
-    <div class="section-nav" style="margin-top:0;margin-bottom:14px;">
-      <button class="btn ghost small" id="btn-case-back">⬅ Back to the Story</button>
+  <!-- ============ CHAPTER 3: THE MORNING ============ -->
+  <section class="section" id="sec-3">
+    <div class="morning-head">
+      <div>
+        <span class="eyebrow">Chapter 3 · The Morning</span>
+        <h2 id="morning-title">Sunday, 7 a.m.</h2>
+      </div>
+      <button class="btn amber big" id="btn-start">☀️ Start Morning</button>
     </div>
 
-    <div class="game-shell">
-
-      <p class="game-note" id="game-sub">💡 Press <b>☀️ Start Morning</b> and watch what each friend does. You can change the <b>Speed</b> or <b>Pause</b> any time to look closer.</p>
-
-      <div class="topbar">
-        <div class="status-cluster">
-          <div class="status-pill score">🥛 <span id="milk-value">0</span> in fridge</div>
-          <div class="status-pill" id="pill-trips">🏃 <span id="trips-value">0</span> trips to the shop</div>
-          <div class="status-pill">🌅 Run <span id="run-value">1</span> of 2</div>
+    <div class="morning-grid">
+      <div class="stage-col">
+        <div class="narr"><span class="dot"></span><span id="narr">Everyone is still asleep. Press <b>Start Morning</b> and watch what each of you does.</span></div>
+        <div class="counters hidden" id="counters">
+          <div class="counter">Packets bought <b id="c-bought">0</b></div>
+          <div class="counter">Trips to the shop <b id="c-trips">0</b></div>
+          <div class="counter">Packets needed <b>1</b></div>
         </div>
+        <div class="stage" id="stage"></div>
+        <details class="log" id="log">
+          <summary>📜 What happened, step by step</summary>
+          <ol id="log-list"></ol>
+        </details>
       </div>
 
-      <div class="game-main">
-        <div class="explorer-panel">
-          <div class="dialogue-box">
-            <div class="dialogue-avatar" id="dialogue-avatar">😴</div>
-            <div class="dialogue-text">
-              <span class="speaker" id="dialogue-speaker">NARRATOR</span>
-              <span id="dialogue-text">Everyone's still asleep. Press Start Morning whenever you're ready.</span>
-            </div>
-          </div>
-
-          <div class="kitchen">
-            <div class="fridge-panel" id="fridge-panel">
-              <div class="fridge-icon-row" id="fridge-icon">🧊</div>
-              <div class="whiteboard" id="whiteboard">
-                <div class="wb-title">Whiteboard</div>
-                <div class="wb-text" id="wb-text">&nbsp;</div>
-              </div>
-              <div class="milk-cartons" id="milk-cartons"></div>
-              <div class="milk-count-text" id="milk-count-text">Milk in fridge: 0</div>
-            </div>
-
-            <div class="friend-row" id="row-aman">
-              <div class="friend-info"><span class="f-avatar">🧑</span><span class="f-name">Aman</span></div>
-              <div class="friend-track">
-                <span class="track-stop home">🛏️</span><span class="track-stop fridge">🧊</span><span class="track-stop shop">🏪</span>
-                <div class="path-marker" id="marker-aman">🧑</div>
-              </div>
-              <div class="friend-status" id="status-aman">😴 Still asleep...</div>
-            </div>
-            <div class="friend-row" id="row-ravi">
-              <div class="friend-info"><span class="f-avatar">👨</span><span class="f-name">Ravi</span></div>
-              <div class="friend-track">
-                <span class="track-stop home">🛏️</span><span class="track-stop fridge">🧊</span><span class="track-stop shop">🏪</span>
-                <div class="path-marker" id="marker-ravi">👨</div>
-              </div>
-              <div class="friend-status" id="status-ravi">😴 Still asleep...</div>
-            </div>
-            <div class="friend-row" id="row-neha">
-              <div class="friend-info"><span class="f-avatar">👩</span><span class="f-name">Neha</span></div>
-              <div class="friend-track">
-                <span class="track-stop home">🛏️</span><span class="track-stop fridge">🧊</span><span class="track-stop shop">🏪</span>
-                <div class="path-marker" id="marker-neha">👩</div>
-              </div>
-              <div class="friend-status" id="status-neha">😴 Still asleep...</div>
-            </div>
-            <div class="friend-row" id="row-priya">
-              <div class="friend-info"><span class="f-avatar">👧</span><span class="f-name">Priya</span></div>
-              <div class="friend-track">
-                <span class="track-stop home">🛏️</span><span class="track-stop fridge">🧊</span><span class="track-stop shop">🏪</span>
-                <div class="path-marker" id="marker-priya">👧</div>
-              </div>
-              <div class="friend-status" id="status-priya">😴 Still asleep...</div>
-            </div>
-          </div>
-
-          <div class="explorer-footer">
-            <button class="btn" id="start-morning-btn">☀️ Start Morning</button>
-          </div>
-
-          <!-- Tally after the first (uncoordinated) morning -->
-          <div class="inline-panel" id="tally-1">
-            <div style="font-size:34px;">🥛🥛🥛🥛</div>
-            <h3>Everyone came back proud of themselves!</h3>
-            <div class="stat-row" style="justify-content:center;">
-              <div class="stat-chip"><div class="num">4</div><div class="lbl">Milk Purchased</div></div>
-              <div class="stat-chip"><div class="num">1</div><div class="lbl">Milk Needed</div></div>
-            </div>
-            <p style="margin-top:10px;">😅 The fridge is now full of milk.</p>
-            <div class="section-nav">
-              <button class="btn secondary" id="to-quiz-btn">Wait... what just happened? →</button>
-            </div>
-          </div>
-
-          <!-- Reflection quiz: who made the mistake -->
-          <div class="inline-panel" id="quiz-panel">
-            <h3>🤔 Who made the mistake?</h3>
-            <div class="quiz-choices" id="quiz-choices"></div>
-            <p class="quiz-feedback" id="quiz-feedback"></p>
-            <div class="section-nav" id="quiz-continue-row" style="display:none;margin-top:0;">
-              <button class="btn" id="to-challenge-btn">Continue →</button>
-            </div>
-          </div>
-
-          <!-- Challenge: what rule would you make -->
-          <div class="inline-panel challenge-box" id="challenge-panel">
-            <h3>💡 If you lived in this flat, what rule would you set so this doesn't happen again?</h3>
-            <p style="font-size:13px;">There's no one right answer. Any sensible idea works. Need a hint? Tap one below.</p>
-            <div class="idea-chips">
-              <span class="idea-chip" data-idea="Leave a note on the fridge.">📝 Leave a note</span>
-              <span class="idea-chip" data-idea="Send a message in our group chat.">💬 Group chat</span>
-              <span class="idea-chip" data-idea="Call or ask before leaving.">📞 Call first</span>
-              <span class="idea-chip" data-idea="Put a whiteboard next to the fridge.">🖊️ Whiteboard</span>
-              <span class="idea-chip" data-idea="Assign one person to always check on milk.">🙋 Assign one person</span>
-            </div>
-            <textarea id="challenge-input" placeholder="Type your idea here…"></textarea>
-            <div class="section-nav">
-              <button class="btn" id="challenge-submit" disabled>Submit My Idea</button>
-            </div>
-            <p class="challenge-response" id="challenge-response"></p>
-            <div class="section-nav" id="to-scene3-row" style="display:none;margin-top:0;">
-              <button class="btn secondary" id="to-scene3-btn">Try It With the Whiteboard ➜</button>
-            </div>
-          </div>
-
-          <!-- Tally after the improved (whiteboard) morning -->
-          <div class="inline-panel" id="tally-2">
-            <div style="font-size:34px;">🥛☕</div>
-            <h3>Only one trip to the shop!</h3>
-            <div class="stat-row" style="justify-content:center;">
-              <div class="stat-chip"><div class="num">1</div><div class="lbl">Milk Purchased</div></div>
-              <div class="stat-chip"><div class="num">1</div><div class="lbl">Milk Needed</div></div>
-            </div>
-            <p style="margin-top:10px;">Everyone enjoys tea together. ☕☕☕☕</p>
-            <div class="section-nav">
-              <button class="btn" id="to-complete-btn">Compare Both Mornings ➜</button>
-            </div>
-          </div>
+      <div class="steps-col">
+        <div class="card panel show" id="panel-hint">
+          <h3>Just watch for now</h3>
+          <p>You've made your choice. Now see how the morning plays out for all four of you.</p>
         </div>
 
-        <aside class="trail-panel" id="trail-panel">
-          <span class="trail-label">📜 Morning Log</span>
-          <div class="tree-scroll"><ul class="log-list" id="log-container"></ul></div>
-        </aside>
-      </div>
-
-      <div class="control-bar">
-        <div class="control-group">
-          <button class="control-btn pause" id="btn-pause" disabled>⏸ Pause</button>
-          <button class="control-btn play" id="btn-resume" disabled>▶ Resume</button>
-          <button class="control-btn reset" id="btn-reset"><span class="r-spin">⟲</span> Restart</button>
+        <div class="card panel" id="panel-tally1">
+          <h3 id="tally1-title"></h3>
+          <div class="pouch-row" id="tally1-pouches"></div>
+          <p id="tally1-text"></p>
+          <div class="nav-row" style="margin-top:14px;"><button class="btn" id="btn-to-blame">Hang on, who messed up? →</button></div>
         </div>
-        <div class="control-group">
-          <div class="speed-control">
-            <span>Speed</span>
-            <button id="speed-down" aria-label="Slower">−</button>
-            <span class="speed-value" id="speed-value">1×</span>
-            <button id="speed-up" aria-label="Faster">+</button>
+
+        <div class="card panel" id="panel-blame">
+          <h3 id="blame-q"></h3>
+          <p>Tap anyone to hear what they were thinking.</p>
+          <div class="blame-row" id="blame-row"></div>
+          <div class="thought hidden" id="blame-thought"></div>
+          <div class="feedback good hidden" id="blame-end"></div>
+          <div class="nav-row hidden" id="blame-next" style="margin-top:14px;"><button class="btn" id="btn-to-idea">So how do we fix it? →</button></div>
+        </div>
+
+        <div class="card panel" id="panel-idea">
+          <h3>You live here. What rule would you set so this never happens again?</h3>
+          <p>There's no single right answer. Write your own idea, or tap one to start from.</p>
+          <div class="idea-chips" id="idea-chips"></div>
+          <textarea id="idea-input" placeholder="My rule would be…"></textarea>
+          <div class="nav-row" style="margin-top:10px;"><button class="btn" id="btn-idea" disabled>Submit my idea</button></div>
+          <div class="feedback info hidden" id="idea-reply"></div>
+          <div class="nav-row hidden" id="run2-row" style="margin-top:12px;"><button class="btn amber" id="btn-run2">Try a morning with the whiteboard ▶</button></div>
+        </div>
+
+        <div class="card panel" id="panel-compare">
+          <h3>Same flatmates, same fridge. Only the whiteboard changed.</h3>
+          <div class="compare">
+            <div class="col bad"><h4>Morning 1</h4><div class="big" id="cmp-1">4</div><small>packets bought</small><div class="pouch-row" id="cmp-1-p"></div><small id="cmp-1-t"></small></div>
+            <div class="col good"><h4>Morning 2 (whiteboard)</h4><div class="big">1</div><small>packet bought</small><div class="pouch-row" id="cmp-2-p"></div><small>1 trip to the shop</small></div>
+          </div>
+          <p id="cmp-text"></p>
+          <div class="nav-row" style="margin-top:14px;">
+            <button class="btn ghost small" id="btn-replay">↺ Play both mornings again</button>
+            <button class="btn" id="btn-3-next">Continue to reflection ➜</button>
           </div>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- ================= CHAPTER 3b: MISSION COMPLETE ================= -->
-  <section class="section" id="sec-complete">
-    <div class="result-card">
-      <div class="result-icon">🎉</div>
-      <h2>Same friends, same fridge. Only the whiteboard changed.</h2>
-      <div class="stat-row">
-        <div class="stat-chip"><div class="num">4 → 1</div><div class="lbl">Trips to the Shop</div></div>
-        <div class="stat-chip"><div class="num">3</div><div class="lbl">Wasted Trips Saved</div></div>
-        <div class="stat-chip"><div class="num" id="complete-milk">0</div><div class="lbl">Milk Bought (Run 2)</div></div>
+  <!-- ============ CHAPTER 4: REFLECTION ============ -->
+  <section class="section" id="sec-4">
+    <div class="hero">
+      <span class="eyebrow">Chapter 4 · Reflection</span>
+      <h1>Your flatmates have questions</h1>
+      <p class="lede">Over tea, your flatmates keep thinking about the morning. Answer what's on their minds. Pick a thought, or write your own.</p>
+    </div>
+    <div class="reflect-wrap" id="reflect"></div>
+  </section>
+
+  <!-- ============ CHAPTER 5: THE CONCEPT ============ -->
+  <section class="section" id="sec-5">
+    <div class="hero">
+      <span class="eyebrow">Chapter 5 · The Concept</span>
+      <h1>🔒 It's called Synchronization</h1>
+      <p class="lede">The whiteboard rule has a name in computer science. <b>Synchronization</b> controls how people, or programs, use something shared so that their separate decisions don't clash.</p>
+    </div>
+    <div class="ccr">
+      <div class="card"><div class="n">1</div><h3>Check</h3><p>Before acting, look at the shared signal. Is someone already on it?</p></div>
+      <div class="card"><div class="n">2</div><h3>Claim</h3><p>If nobody is, write your name. Now everyone can see you've got it.</p></div>
+      <div class="card"><div class="n">3</div><h3>Do</h3><p>Go and do the work. Anyone who checks meanwhile waits.</p></div>
+      <div class="card"><div class="n">4</div><h3>Release</h3><p>Wipe your name when you're done, so the next person can claim it.</p></div>
+    </div>
+    <div class="concept-cols">
+      <div class="card">
+        <h3 style="font-size:17px;margin-bottom:10px;color:var(--primary-deep);">Your morning, in computing words</h3>
+        <table class="concept-table"><thead><tr><th>In your flat</th><th>In computing</th></tr></thead><tbody id="map-body"></tbody></table>
       </div>
-      <div class="section-nav">
-        <button class="btn ghost" id="btn-complete-replay">⟲ Replay the Morning</button>
-        <button class="btn" id="btn-complete-continue">Continue to Reflection ➜</button>
+      <div class="card">
+        <h3 style="font-size:17px;margin-bottom:12px;color:var(--primary-deep);">Remember chapter 1? Here's how each one is fixed</h3>
+        <div class="apply-list" id="apply-list"></div>
       </div>
+    </div>
+    <div class="card takeaways prose" style="padding:22px;margin-top:20px;" id="takeaways"></div>
+    <div class="nav-row">
+      <button class="btn ghost" id="btn-5-back">⬅ Back to reflection</button>
+      <button class="btn" id="btn-5-next">Test what you learned ➜</button>
     </div>
   </section>
 
-  <!-- ================= CHAPTER 4: REFLECTION ================= -->
-  <section class="section" id="sec-notes">
-    <span class="eyebrow" style="display:block;text-align:center;margin:0 auto 6px;width:fit-content;">Chapter 4 &middot; Reflection</span>
-    <h2 class="section-title">What did you notice?</h2>
-    <p class="section-sub">Take a moment to think about these. There are no fixed answers, so just reply in your own words.</p>
-    <div class="card">
-      <div class="qgrid">
-        <div class="qcard"><span class="q-num">1 &middot; Everyone's Reasonable Choice</span><span class="q-text">Why can't we blame any one friend, even though so much milk got wasted?</span></div>
-        <div class="qcard"><span class="q-num">2 &middot; Spotting the Real Cause</span><span class="q-text">What was different in the second morning that made it go so much better?</span></div>
-        <div class="qcard"><span class="q-num">3 &middot; The Whiteboard's Job</span><span class="q-text">What did the whiteboard do that four friends with good intentions couldn't do on their own?</span></div>
-        <div class="qcard"><span class="q-num">4 &middot; Scaling Up</span><span class="q-text">What if ten roommates lived here instead of four? Would the whiteboard still work, or would something need to change?</span></div>
-        <div class="qcard"><span class="q-num">5 &middot; Reconstructing the Rule</span><span class="q-text">A new roommate moves in today. How would you explain the whiteboard rule to them in a sentence or two?</span></div>
-      </div>
-      <div class="section-nav">
-        <button class="btn ghost" id="btn-notes-back">⬅ Back to the Morning</button>
-        <button class="btn" id="btn-notes-continue">Continue to the Concept ➜</button>
-      </div>
+  <!-- ============ CHAPTER 6: QUIZ ============ -->
+  <section class="section" id="sec-6">
+    <div class="hero">
+      <span class="eyebrow">Chapter 6 · Quiz</span>
+      <h1>Test what you learned</h1>
+      <p class="lede">Six new situations. Each one is the milk problem in disguise.</p>
     </div>
+    <div class="card quiz-box" id="quiz"></div>
   </section>
 
-  <!-- ================= CHAPTER 5: THE CONCEPT (concept + lock demo, one continuous flow) ================= -->
-  <section class="section" id="sec-method">
-    <span class="eyebrow" style="display:block;text-align:center;margin:0 auto 6px;width:fit-content;">Chapter 5 &middot; The Concept</span>
-    <h2 class="section-title">Understand the Difference</h2>
-    <p class="section-sub">This is the idea you've been watching all along. Now it gets a name.</p>
-
-    <div class="hero" style="margin-bottom:6px;">
-      <div class="result-icon">🔒</div>
-      <h2>It's Called Synchronization</h2>
-    </div>
-
-    <div class="learning-flow">
-      <div class="sync-summary">
-        <p class="sync-summary-lead">This is what the whiteboard did for your Sunday morning:</p>
-        <ul>
-          <li>Before you act, check the shared signal. Is someone already handling it?</li>
-          <li>If nobody is, claim it. Write your name down, then go do it.</li>
-          <li>While your name is up, anyone else who checks sees it and stays put.</li>
-          <li>When you're done, wipe your name off so someone else can claim it the next time it's needed.</li>
-        </ul>
-        <p class="sync-summary-lead">This idea is called <strong>Synchronization</strong>. It controls how people (or programs) use something shared, so their separate decisions don't clash.</p>
-        <table class="concept-table">
-          <thead><tr><th>In the Story</th><th>In Computing</th></tr></thead>
-          <tbody>
-            <tr><td class="story-col">The fridge / milk</td><td class="tech-col">A shared resource</td></tr>
-            <tr><td class="story-col">Each friend checking independently</td><td class="tech-col">A race condition</td></tr>
-            <tr><td class="story-col">Everyone buying milk at once</td><td class="tech-col">Wasted, duplicated work</td></tr>
-            <tr><td class="story-col">The whiteboard note</td><td class="tech-col">A lock / flag / mutex</td></tr>
-            <tr><td class="story-col">"Someone's already on it, stay home"</td><td class="tech-col">Mutual exclusion</td></tr>
-            <tr><td class="story-col">Erasing the note once done</td><td class="tech-col">Releasing the lock</td></tr>
-          </tbody>
-        </table>
-      </div>
-
-      <div class="key-learnings">
-        <h3>🔑 Key Takeaways</h3>
-        <p><b>The problem:</b> When several people or programs share one resource and each acts only on what they know, every decision can make sense, yet the group still wastes effort or makes mistakes.</p>
-        <p><b>The fix:</b> A small shared signal, like a note, a flag or a lock, lets everyone see what's already taken care of before they act. Separate guesses become one shared decision.</p>
-        <p><b>In computing:</b> Operating systems use locks, semaphores and mutexes so that programs or threads sharing a resource don't get in each other's way, the way Aman, Ravi, Neha and Priya did.</p>
-        <p><b>Where you'll see it:</b> Two people editing one document, two apps writing to one file, or two threads updating one bank balance all run into the same milk problem.</p>
-      </div>
-    </div>
-
-    <div class="section-nav">
-      <button class="btn ghost" id="btn-method-back">⬅ Back to Reflection</button>
-      <button class="btn" id="btn-method-continue">Continue to the Exercise ➜</button>
-    </div>
+  <!-- ============ FINISHED ============ -->
+  <section class="section" id="sec-7">
+    <div class="card finish" id="finish"></div>
   </section>
-
-  <!-- ================= CHAPTER 6: EXERCISE ================= -->
-  <section class="section" id="sec-cases">
-
-  <a href="../../index.html" class="cs-Laboratory-link">
-    <strong>← Back to CSE Concept Laboratory</strong>
-  </a>
-    <span class="eyebrow" style="display:block;text-align:center;margin:0 auto 6px;width:fit-content;">Chapter 6 &middot; Exercise</span>
-    <h2 class="section-title">Test What You Learned</h2>
-    <p class="section-sub">Here are a few new situations. Use what you just learned to work through them.</p>
-    <div class="card">
-      <div class="qgrid">
-        <div class="qcard"><span class="q-num">1 &middot; Compare Approaches</span><span class="q-text">One office shares a printer with no sign-up sheet. Another office keeps a sign-up sheet by the door. How would you decide how much coordination a shared thing really needs?</span></div>
-        <div class="qcard"><span class="q-num">2 &middot; Recognize the Pattern</span><span class="q-text">A big team is editing the same online spreadsheet at once, and nobody can see what the others are changing. Why is this really the milk problem in disguise?</span></div>
-        <div class="qcard"><span class="q-num">3 &middot; Spot the Misconception</span><span class="q-text">A friend says, “Synchronization means only one person can ever use the shared thing, forever.” What's wrong with that?</span></div>
-        <div class="qcard"><span class="q-num">4 &middot; Apply to a New Scenario</span><span class="q-text">Two people withdraw money from the same joint account at two different ATMs at almost the same time. What could go wrong, and how would a lock fix it?</span></div>
-        <div class="qcard"><span class="q-num">5 &middot; Trade-offs</span><span class="q-text">What if someone forgets to erase the whiteboard note after coming back with milk? What problem would that cause, and what would the same mistake look like in software?</span></div>
-        <div class="qcard qcard-wide">
-          <span class="q-num">Question 6</span>
-          <div class="race-layout">
-            <svg class="race-svg" viewBox="0 0 260 150" xmlns="http://www.w3.org/2000/svg">
-              <line x1="20" y1="40" x2="240" y2="40" class="sync-lane"></line>
-              <text x="20" y="26" class="race-label">Person A: reads, then writes balance</text>
-              <rect x="30" y="32" width="80" height="16" rx="4" class="race-bar-a"></rect>
-
-              <line x1="20" y1="100" x2="240" y2="100" class="sync-lane"></line>
-              <text x="20" y="86" class="race-label">Person B: reads, then writes balance</text>
-              <rect x="70" y="92" width="80" height="16" rx="4" class="race-bar-b"></rect>
-
-              <rect x="70" y="32" width="40" height="80" class="race-overlap"></rect>
-              <text x="72" y="130" class="race-label">shaded = both acting at once</text>
-            </svg>
-            <div class="race-questions">
-              <span class="q-text">Person A and Person B both read the same balance, add their own deposit, and write the new total back at almost the same time. Which two actions overlap in the shaded area and cause one deposit to be lost?</span>
-              <span class="q-text">Where would you put a lock on this timeline so both deposits are counted?</span>
-            </div>
-          </div>
-        </div>
-      </div>
-      <div class="section-nav">
-        <button class="btn ghost" id="btn-cases-back">⬅ Back to the Concept</button>
-        <button class="btn" id="btn-cases-finish">🏁 Restart from Beginning ➜</button>
-      </div>
-    </div>
-  </section>
-
 </div>
 
-<!-- ================= OVERLAYS: pause ================= -->
-<div class="overlay" id="overlay-pause">
-  <div class="overlay-card">
-    <h2>⏸ Paused</h2>
-    <p>The morning is paused. Nobody moves until you resume.</p>
-    <div class="section-nav">
-      <button class="btn" id="btn-overlay-resume">▶ Resume</button>
-      <button class="btn ghost" id="btn-overlay-quit">Quit to the Story</button>
+<!-- Resume prompt -->
+<div class="overlay" id="resume">
+  <div class="card">
+    <h2 id="resume-title">Welcome back!</h2>
+    <p id="resume-text"></p>
+    <div class="nav-row">
+      <button class="btn ghost" id="btn-fresh">Start over</button>
+      <button class="btn" id="btn-continue">Continue where I left off</button>
     </div>
   </div>
-</div>
-
-<div class="achv-toast" id="achv-toast">
-  <span class="achv-icon">🏆</span>
-  <span id="achv-text">Achievement unlocked</span>
 </div>
 
 <script>
 (function(){
 "use strict";
 
-/* ============================================================
-   NAVIGATION: 6-chapter stepper wrapping the game screens
-   ============================================================ */
-const STEP_FOR_SECTION = {
-  'sec-puzzle':1, 'sec-briefing':2, 'sec-search':3, 'sec-complete':3, 'sec-notes':4, 'sec-method':5, 'sec-cases':6
+/* =========================================================
+   UTILITIES
+   ========================================================= */
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const andList = a => a.length <= 1 ? (a[0] || '') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
+
+/* =========================================================
+   PROGRESS STORAGE (browser only, never sent anywhere)
+   ========================================================= */
+const SLUG = 'the_milk_problem';
+const PKEY = 'cse-lab:progress:' + SLUG;     // answers and where you are
+const CKEY = 'cse-lab:completed:' + SLUG;    // set by "Done", kept across restarts
+const store = {
+  get(k){ try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : null; } catch(e){ return null; } },
+  set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} },
+  remove(k){ try { localStorage.removeItem(k); } catch(e){} },
 };
-function setStep(n){
-  for (let i = 1; i <= 6; i++){
-    const el = document.getElementById('step-' + i);
-    el.classList.remove('active','done');
-    if (i < n) el.classList.add('done');
-    if (i === n) el.classList.add('active');
-  }
-}
-function showSection(id){
-  document.querySelectorAll('.section').forEach(s => s.classList.remove('active-view'));
-  document.getElementById(id).classList.add('active-view');
-  setStep(STEP_FOR_SECTION[id] || 1);
-  window.scrollTo({top:0, behavior:'smooth'});
-}
 
-/* ============================================================
-   CONFETTI
-   ============================================================ */
-const cvs = document.getElementById('confetti-canvas');
-const cctx = cvs.getContext('2d');
-const CONFETTI_COLORS = ['#4A9BD1','#EA8C36','#4B7A4A','#2B6FA3','#C96F1F','#93C5E5'];
-function resizeCvs(){ cvs.width = innerWidth; cvs.height = innerHeight; }
-resizeCvs(); window.addEventListener('resize', resizeCvs);
-function fireConfetti(){
-  const pieces = [];
-  for (let i=0;i<120;i++) pieces.push({
-    x:Math.random()*cvs.width, y:-20-Math.random()*200,
-    vx:(Math.random()-.5)*3, vy:2+Math.random()*3, size:5+Math.random()*6,
-    color:CONFETTI_COLORS[i % CONFETTI_COLORS.length], rot:Math.random()*360, vr:(Math.random()-.5)*10
-  });
-  let frame = 0;
-  function tick(){
-    cctx.clearRect(0,0,cvs.width,cvs.height); frame++; let alive=false;
-    pieces.forEach(p=>{
-      p.x+=p.vx; p.y+=p.vy; p.rot+=p.vr; if (p.y<cvs.height+20) alive=true;
-      cctx.save(); cctx.translate(p.x,p.y); cctx.rotate(p.rot*Math.PI/180);
-      cctx.fillStyle=p.color; cctx.fillRect(-p.size/2,-p.size/2,p.size,p.size*0.6); cctx.restore();
-    });
-    if (alive && frame<260) requestAnimationFrame(tick); else cctx.clearRect(0,0,cvs.width,cvs.height);
-  }
-  tick();
+const NAME_POOL = ['Aarav','Meera','Kabir','Isha','Rohan','Zoya','Arjun','Tara','Dev','Nisha','Vikram','Anaya','Sameer','Riya',
+  'Kunal','Fatima','Joseph','Simran','Tenzin','Lakshmi','Imran','Pooja','Harpreet','Nikhil','Sana','Aditya','Maya','Karthik'];
+function pickNames(n, avoid){
+  const no = (avoid || []).map(x => String(x).toLowerCase());
+  return shuffle(NAME_POOL.filter(x => !no.includes(x.toLowerCase()))).slice(0, n);
 }
+function freshProgress(){
+  return { v:1, chapter:1, reached:1, finished:false,
+    names:{ you:'', mates:pickNames(3) }, choice:null, opened:[], idea:'', run1Bought:null, run2First:null,
+    morningDone:false, reflectSet:null, reflections:{}, quiz:{}, updatedAt:null };
+}
+let P = freshProgress();
+function save(){ P.updatedAt = new Date().toISOString(); store.set(PKEY, P); }
 
-/* =========================================================================
-   STORY DATA
-   ========================================================================= */
-const INTRO_LINES = [
-  'It\'s Sunday morning. Everyone wakes up at a slightly different time.',
-  'Today, <span class="highlight">everyone wants tea</span>.',
-  'Whoever opens the fridge first checks if there is any milk.',
-  'If there isn\'t, they go to the shop to buy some, without asking anyone else.',
+/* =========================================================
+   ILLUSTRATIONS (inline SVG so faces can change)
+   ========================================================= */
+const LOOKS = [
+  { skin:'#F1C27D', hair:'short', hc:'#2B1B12', shirt:'#4A9BD1' },  // you
+  { skin:'#C68642', hair:'long',  hc:'#1E140E', shirt:'#EA8C36' },
+  { skin:'#E0AC69', hair:'curly', hc:'#3B2416', shirt:'#4B7A4A' },
+  { skin:'#8D5524', hair:'bun',   hc:'#120B08', shirt:'#B85C9E' },
+  { skin:'#FFDBAC', hair:'long',  hc:'#6B3E1F', shirt:'#D9714F' },
+  { skin:'#A0662F', hair:'short', hc:'#0E0907', shirt:'#2B6FA3' },
 ];
-
-const FRIENDS = [
-  { id:'aman', name:'Aman', icon:'🧑' },
-  { id:'ravi', name:'Ravi', icon:'👨' },
-  { id:'neha', name:'Neha', icon:'👩' },
-  { id:'priya', name:'Priya', icon:'👧' },
-];
-
-function say(list){ return Array.isArray(list) ? list[Math.floor(Math.random() * list.length)] : list; }
-
-/* =========================================================================
-   GAME STATE
-   ========================================================================= */
-const state = {
-  status: 'idle', run: 1, milkCount: 0, trips: 0,
-  speedIndex: 1, paused: false, pauseWaiters: [], runId: 0,
-  achievements: new Set(),
-};
-const SPEED_STEPS = [
-  { label:'0.5×', mult:1.7 }, { label:'1×', mult:1.0 }, { label:'1.5×', mult:0.68 }, { label:'2×', mult:0.45 },
-];
-
-/* =========================================================================
-   RENDERING helpers
-   ========================================================================= */
-function renderCaseStory(){
-  document.getElementById('intro-story-lines').innerHTML = INTRO_LINES.map(l => `<p>${l}</p>`).join('');
-}
-function renderHUD(){
-  document.getElementById('milk-value').textContent = state.milkCount;
-  document.getElementById('trips-value').textContent = state.trips;
-  document.getElementById('run-value').textContent = state.run;
-}
-function renderDialogue(speaker, avatar, text){
-  document.getElementById('dialogue-speaker').textContent = speaker;
-  document.getElementById('dialogue-avatar').textContent = avatar;
-  document.getElementById('dialogue-text').textContent = text;
-}
-function renderControls(){
-  const playing = state.status === 'playing';
-  document.getElementById('btn-pause').disabled = !playing;
-  document.getElementById('btn-resume').disabled = !(state.status === 'paused');
-  document.getElementById('speed-down').disabled = state.speedIndex === 0;
-  document.getElementById('speed-up').disabled = state.speedIndex === SPEED_STEPS.length - 1;
-  document.getElementById('start-morning-btn').disabled = playing || state.status === 'paused';
-}
-function log(msg, type){
-  const container = document.getElementById('log-container');
-  const li = document.createElement('li');
-  li.className = 'log-entry' + (type ? ' log-' + type : '');
-  li.textContent = msg;
-  container.appendChild(li);
-  const scroller = container.parentElement;
-  scroller.scrollTop = scroller.scrollHeight;
-}
-function setRowActive(id, active){
-  document.getElementById('row-' + id).classList.toggle('active-row', active);
-}
-function setStatus(id, text){ document.getElementById('status-' + id).textContent = text; }
-function moveMarker(id, stop, walking){
-  const marker = document.getElementById('marker-' + id);
-  const pct = stop === 'home' ? 8 : stop === 'fridge' ? 50 : 92;
-  marker.style.left = pct + '%';
-  marker.classList.toggle('walking', !!walking);
-}
-function addMilkCarton(){
-  state.milkCount++;
-  const span = document.createElement('span');
-  span.textContent = '🥛';
-  document.getElementById('milk-cartons').appendChild(span);
-  document.getElementById('milk-count-text').textContent = 'Milk in fridge: ' + state.milkCount;
-  renderHUD();
-  if (state.milkCount >= 4){
-    const panel = document.getElementById('fridge-panel');
-    panel.classList.add('shake');
-    setTimeout(() => panel.classList.remove('shake'), 500);
-    unlockAchievement('overbought', 'Too much milk! Four cartons when one was enough.');
-  }
-}
-function openFridgeIcon(){
-  const icon = document.getElementById('fridge-icon');
-  icon.classList.add('opened');
-  setTimeout(() => icon.classList.remove('opened'), 300);
-}
-function resetFridgeDisplay(){
-  state.milkCount = 0; state.trips = 0;
-  document.getElementById('milk-cartons').innerHTML = '';
-  document.getElementById('milk-count-text').textContent = 'Milk in fridge: 0';
-  document.getElementById('whiteboard').classList.remove('show');
-  document.getElementById('wb-text').textContent = '\u00a0';
-  document.getElementById('log-container').innerHTML = '';
-  FRIENDS.forEach(f => { setStatus(f.id, '😴 Still asleep...'); moveMarker(f.id, 'home'); setRowActive(f.id, false); });
-  renderHUD();
-}
-
-/* =========================================================================
-   PAUSE-AWARE DELAY — lets Pause/Resume and Speed genuinely control the
-   scripted morning animation instead of just disabling buttons.
-   ========================================================================= */
-function waitWhilePaused(){
-  return new Promise(resolve => {
-    if (state.status !== 'paused') return resolve();
-    state.pauseWaiters.push(resolve);
-  });
-}
-function resumeWaiters(){
-  const waiters = state.pauseWaiters;
-  state.pauseWaiters = [];
-  waiters.forEach(r => r());
-}
-async function delay(ms, myRun){
-  const total = ms * SPEED_STEPS[state.speedIndex].mult;
-  const chunk = 60;
-  let done = 0;
-  while (done < total){
-    if (myRun !== undefined && myRun !== state.runId) throw { aborted:true };
-    await waitWhilePaused();
-    if (myRun !== undefined && myRun !== state.runId) throw { aborted:true };
-    const step = Math.min(chunk, total - done);
-    await new Promise(res => setTimeout(res, step));
-    done += step;
-  }
-  if (myRun !== undefined && myRun !== state.runId) throw { aborted:true };
-  await waitWhilePaused();
-}
-
-/* =========================================================================
-   ACHIEVEMENTS
-   ========================================================================= */
-function unlockAchievement(key, label){
-  if (state.achievements.has(key)) return;
-  state.achievements.add(key);
-  const toast = document.getElementById('achv-toast');
-  document.getElementById('achv-text').textContent = label;
-  toast.classList.add('show');
-  clearTimeout(toast._hideTimer);
-  toast._hideTimer = setTimeout(() => toast.classList.remove('show'), 2600);
-}
-
-/* =========================================================================
-   NAVIGATION / MISSION FLOW
-   ========================================================================= */
-function initLevel(){
-  state.runId++; resumeWaiters();
-  state.status = 'idle'; state.run = 1; state.paused = false; state.pauseWaiters = [];
-  resetFridgeDisplay();
-  document.getElementById('overlay-pause').classList.remove('active');
-  ['tally-1','tally-2','quiz-panel','challenge-panel'].forEach(id => document.getElementById(id).classList.remove('show'));
-  document.getElementById('challenge-input').value = '';
-  document.getElementById('challenge-response').classList.remove('show');
-  document.getElementById('challenge-submit').disabled = true;
-  document.getElementById('to-scene3-row').style.display = 'none';
-  document.getElementById('quiz-continue-row').style.display = 'none';
-  document.getElementById('game-title').textContent = 'How the Morning Went';
-  document.getElementById('to-scene3-btn').disabled = false;
-  renderDialogue('NARRATOR', '😴', "Everyone's still asleep. Press Start Morning whenever you're ready.");
-  renderControls();
-  showSection('sec-search');
-}
-function pauseMission(){
-  if (state.status !== 'playing') return;
-  state.status = 'paused';
-  document.getElementById('overlay-pause').classList.add('active');
-  renderControls();
-}
-function resumeMission(){
-  if (state.status !== 'paused') return;
-  state.status = 'playing';
-  document.getElementById('overlay-pause').classList.remove('active');
-  renderControls();
-  resumeWaiters();
-}
-function resetMission(){ initLevel(); }
-function quitToBriefing(){
-  state.runId++; resumeWaiters();
-  state.status = 'idle';
-  document.getElementById('overlay-pause').classList.remove('active');
-  showSection('sec-briefing');
-}
-function changeSpeed(delta){
-  const next = state.speedIndex + delta;
-  if (next < 0 || next >= SPEED_STEPS.length) return;
-  state.speedIndex = next;
-  document.getElementById('speed-value').textContent = SPEED_STEPS[next].label;
-  renderControls();
-}
-
-/* =========================================================================
-   MORNING #1: everyone acts independently
-   ========================================================================= */
-async function playMorningUncoordinated(myRun){
-  state.status = 'playing'; renderControls();
-  try {
-    for (const f of FRIENDS){
-      setRowActive(f.id, true);
-      setStatus(f.id, '🥱 Wakes up and wants tea...');
-      renderDialogue(f.name, f.icon, 'Mmm, tea sounds good right about now.');
-      log(`🥱 ${f.name} wakes up and wants tea.`);
-      await delay(600, myRun);
-
-      moveMarker(f.id, 'fridge', true);
-      setStatus(f.id, '🚪 Checking the fridge...');
-      log(`🚪 ${f.name} checks the fridge.`);
-      await delay(700, myRun);
-      moveMarker(f.id, 'fridge', false);
-      openFridgeIcon();
-
-      setStatus(f.id, '😟 No milk!');
-      renderDialogue(f.name, f.icon, 'No milk? Guess I\'ll grab some.');
-      log(`😟 ${f.name}: "No milk."`, 'nomilk');
-      await delay(600, myRun);
-
-      moveMarker(f.id, 'shop', true);
-      setStatus(f.id, '🏃 Heading to the shop...');
-      log(`🏃 ${f.name} heads to the shop to buy milk.`, 'trip');
-      state.trips++; renderHUD();
-      if (state.trips === 1) unlockAchievement('first-trip', 'Someone\'s off to the shop!');
-      await delay(850, myRun);
-      setRowActive(f.id, false);
-    }
-    for (const f of FRIENDS){
-      setRowActive(f.id, true);
-      moveMarker(f.id, 'fridge', false);
-      setStatus(f.id, '🥛 Back with milk!');
-      renderDialogue(f.name, f.icon, 'Got the milk! Tea time.');
-      log(`🥛 ${f.name} returns proudly carrying milk.`, 'buy');
-      addMilkCarton();
-      await delay(480, myRun);
-      setRowActive(f.id, false);
-    }
-    await delay(300, myRun);
-    document.getElementById('tally-1').classList.add('show');
-    document.getElementById('tally-1').scrollIntoView({ behavior:'smooth', block:'center' });
-    state.status = 'idle'; renderControls();
-  } catch(e){
-    if (!e || !e.aborted) throw e;
-    // a restart happened mid-animation, initLevel() has already reset everything, just stop here.
-  }
-}
-
-/* =========================================================================
-   MORNING #2: the whiteboard coordinates everyone
-   ========================================================================= */
-async function playMorningCoordinated(myRun){
-  state.status = 'playing'; renderControls();
-  document.getElementById('whiteboard').classList.add('show');
-
-  const aman = FRIENDS[0];
-  const others = FRIENDS.slice(1);
-
-  try {
-    // Aman wakes first, finds no milk, claims the whiteboard, and heads out.
-    setRowActive(aman.id, true);
-    setStatus(aman.id, '🥱 Wakes up and wants tea...');
-    renderDialogue(aman.name, aman.icon, 'Tea time! Let me check the fridge.');
-    log(`🥱 ${aman.name} wakes up and wants tea.`);
-    await delay(550, myRun);
-
-    moveMarker(aman.id, 'fridge', true);
-    setStatus(aman.id, '🚪 Checking the fridge...');
-    log(`🚪 ${aman.name} checks the fridge.`);
-    await delay(650, myRun);
-    moveMarker(aman.id, 'fridge', false);
-    openFridgeIcon();
-
-    setStatus(aman.id, '😟 No milk. Let me write that down.');
-    renderDialogue(aman.name, aman.icon, 'No milk. I\'ll put my name on the whiteboard.');
-    log(`😟 ${aman.name}: "No milk." Writes a note on the whiteboard.`, 'board');
-    const board = document.getElementById('whiteboard');
-    document.getElementById('wb-text').textContent = 'Buying Milk, Aman';
-    board.classList.add('flash'); setTimeout(() => board.classList.remove('flash'), 600);
-    await delay(700, myRun);
-
-    moveMarker(aman.id, 'shop', true);
-    setStatus(aman.id, '🏃 Heading to the shop...');
-    log(`🏃 ${aman.name} heads to the shop.`, 'trip');
-    state.trips++; renderHUD();
-    await delay(500, myRun);
-    moveMarker(aman.id, 'shop', false);
-    setStatus(aman.id, '🛒 Still at the shop...');
-    setRowActive(aman.id, false);
-
-    // While Aman is genuinely out, everyone else wakes up, checks the whiteboard, and stays home.
-    for (const f of others){
-      setRowActive(f.id, true);
-      setStatus(f.id, '🥱 Wakes up and wants tea...');
-      renderDialogue(f.name, f.icon, 'Tea time! Let me check the fridge.');
-      log(`🥱 ${f.name} wakes up and wants tea.`);
-      await delay(550, myRun);
-
-      moveMarker(f.id, 'fridge', true);
-      setStatus(f.id, '🚪 Checking the fridge...');
-      log(`🚪 ${f.name} checks the fridge.`);
-      await delay(650, myRun);
-      moveMarker(f.id, 'fridge', false);
-      openFridgeIcon();
-
-      setStatus(f.id, '👀 Checking the whiteboard...');
-      renderDialogue(f.name, f.icon, 'Let me check the whiteboard first.');
-      log(`👀 ${f.name} glances at the whiteboard.`);
-      await delay(650, myRun);
-      setStatus(f.id, `😊 Oh, ${aman.name}'s already on it! Staying home.`);
-      renderDialogue(f.name, f.icon, 'Aman\'s already on it. I\'ll stay home.');
-      log(`😊 ${f.name}: "Oh, ${aman.name} is already buying milk." Stays home.`, 'skip');
-      await delay(600, myRun);
-      setRowActive(f.id, false);
-    }
-
-    // Only now, after everyone else has checked and stayed home, does Aman return.
-    setRowActive(aman.id, true);
-    moveMarker(aman.id, 'fridge', true);
-    setStatus(aman.id, '🚶 Heading back with the milk...');
-    renderDialogue(aman.name, aman.icon, 'Got the milk! Heading home now.');
-    await delay(700, myRun);
-    moveMarker(aman.id, 'fridge', false);
-    setStatus(aman.id, '🥛 Back with milk!');
-    renderDialogue(aman.name, aman.icon, 'Home with the milk! Wiping the note off.');
-    log(`🥛 ${aman.name} returns with milk, erases the note.`, 'buy');
-    addMilkCarton();
-    await delay(450, myRun);
-    setRowActive(aman.id, false);
-
-    await delay(300, myRun);
-    document.getElementById('tally-2').classList.add('show');
-    document.getElementById('tally-2').scrollIntoView({ behavior:'smooth', block:'center' });
-    if (state.milkCount === 1) unlockAchievement('coordinated', 'Nice! Only one trip to the shop.');
-    fireConfetti();
-    state.status = 'idle'; renderControls();
-  } catch(e){
-    if (!e || !e.aborted) throw e;
-    // a restart happened mid-animation, initLevel() has already reset everything, just stop here.
-  }
-}
-
-/* =========================================================================
-   REFLECTION QUIZ — "who made the mistake?"
-   ========================================================================= */
-const QUIZ_NAMES = ['Aman','Ravi','Neha','Priya','Nobody'];
-function buildQuizChoices(){
-  const wrap = document.getElementById('quiz-choices');
-  wrap.innerHTML = '';
-  QUIZ_NAMES.forEach(name => {
-    const b = document.createElement('button');
-    b.textContent = name;
-    b.addEventListener('click', () => onQuizPick(name, b));
-    wrap.appendChild(b);
-  });
-}
-function onQuizPick(name, btnEl){
-  const fb = document.getElementById('quiz-feedback');
-  Array.from(document.getElementById('quiz-choices').children).forEach(b => b.classList.remove('picked-wrong','picked-right'));
-  if (name === 'Nobody'){
-    btnEl.classList.add('picked-right');
-    fb.textContent = "Right. Each friend made a sensible choice with what they knew. The real problem was that nobody knew someone else was already going.";
-    document.getElementById('quiz-continue-row').style.display = 'flex';
+function person(look, mood, hold){
+  const L = look, ink = '#2a1d16', lip = '#8A3B2E';
+  let back = '', hair = '', face = '', held = '';
+  if (L.hair === 'long') back = `<path d="M26 44 Q22 82 32 88 L68 88 Q78 82 74 44 Z" fill="${L.hc}"/>`;
+  if (L.hair === 'short') hair = `<path d="M27 46 Q26 19 50 19 Q74 19 73 46 Q68 30 50 30 Q34 30 27 46 Z" fill="${L.hc}"/>`;
+  if (L.hair === 'long')  hair = `<path d="M26 50 Q24 18 50 18 Q76 18 74 50 Q71 30 52 29 Q36 30 26 50 Z" fill="${L.hc}"/>`;
+  if (L.hair === 'bun')   hair = `<circle cx="50" cy="15" r="9" fill="${L.hc}"/><path d="M27 46 Q26 20 50 20 Q74 20 73 46 Q68 31 50 31 Q34 31 27 46 Z" fill="${L.hc}"/>`;
+  if (L.hair === 'curly') hair = [[30,38],[34,28],[42,22],[51,20],[60,22],[67,28],[71,38]].map(([x,y]) => `<circle cx="${x}" cy="${y}" r="8" fill="${L.hc}"/>`).join('');
+  if (mood === 'sleepy'){
+    face = `<path d="M37 47 q4.5 3 9 0 M54 47 q4.5 3 9 0" stroke="${ink}" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+            <ellipse cx="50" cy="58" rx="3" ry="2.2" fill="${lip}"/>
+            <text x="76" y="22" font-family="Poppins,sans-serif" font-weight="800" font-size="11" fill="#4A9BD1">z</text><text x="84" y="13" font-family="Poppins,sans-serif" font-weight="800" font-size="8" fill="#4A9BD1">z</text>`;
+  } else if (mood === 'happy'){
+    face = `<path d="M37 48 q4.5 -5 9 0 M54 48 q4.5 -5 9 0" stroke="${ink}" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+            <circle cx="36" cy="55" r="3.5" fill="#F08A7E" opacity=".45"/><circle cx="64" cy="55" r="3.5" fill="#F08A7E" opacity=".45"/>
+            <path d="M42 55 q8 9 16 0 z" fill="${lip}"/>`;
+  } else if (mood === 'worried'){
+    face = `<circle cx="42" cy="47" r="2.7" fill="${ink}"/><circle cx="58" cy="47" r="2.7" fill="${ink}"/>
+            <path d="M36 41 l9 -3.5 M64 41 l-9 -3.5" stroke="${ink}" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M44 60 q6 -5 12 0" stroke="${lip}" stroke-width="2.4" fill="none" stroke-linecap="round"/>`;
+  } else if (mood === 'thinking'){
+    face = `<circle cx="43" cy="45" r="2.7" fill="${ink}"/><circle cx="59" cy="45" r="2.7" fill="${ink}"/>
+            <path d="M37 39 l8 -1.5 M55 37.5 l8 1.5" stroke="${ink}" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M45 58 h9" stroke="${lip}" stroke-width="2.4" stroke-linecap="round"/>`;
   } else {
-    btnEl.classList.add('picked-wrong');
-    fb.textContent = `Not really. ${name} saw an empty fridge and went to buy milk, which is a fair thing to do. Try again.`;
+    face = `<circle cx="42" cy="47" r="2.7" fill="${ink}"/><circle cx="58" cy="47" r="2.7" fill="${ink}"/>
+            <path d="M44 57 q6 3.5 12 0" stroke="${lip}" stroke-width="2.4" fill="none" stroke-linecap="round"/>`;
   }
+  if (hold === 'milk') held = `<use href="#sym-pouch" x="66" y="78" width="26" height="34"/><circle cx="72" cy="102" r="5" fill="${L.skin}"/>`;
+  if (hold === 'tea')  held = `<use href="#sym-cup" x="64" y="82" width="28" height="28"/><circle cx="70" cy="104" r="5" fill="${L.skin}"/>`;
+  return `<svg class="person" viewBox="0 0 100 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    ${back}
+    <path d="M18 120 Q18 86 40 80 L60 80 Q82 86 82 120 Z" fill="${L.shirt}"/>
+    <path d="M42 80 L50 90 L58 80 Z" fill="#fff" opacity=".55"/>
+    <rect x="44" y="64" width="12" height="18" rx="5" fill="${L.skin}"/>
+    <circle cx="27" cy="50" r="4.5" fill="${L.skin}"/><circle cx="73" cy="50" r="4.5" fill="${L.skin}"/>
+    <circle cx="50" cy="47" r="23" fill="${L.skin}"/>
+    ${hair}${face}${held}
+  </svg>`;
+}
+function pouch(h){ return `<svg viewBox="0 0 40 52" style="height:${h||40}px;width:auto"><use href="#sym-pouch" width="40" height="52"/></svg>`; }
+function fridgeSVG(open, n){
+  let inside = '';
+  if (open){
+    inside = `<rect x="8" y="45" width="54" height="66" rx="4" fill="#E3F2FC"/>
+      <line x1="8" y1="67" x2="62" y2="67" stroke="#B5CFE0" stroke-width="2"/><line x1="8" y1="89" x2="62" y2="89" stroke="#B5CFE0" stroke-width="2"/>
+      <path d="M67 43 L79 47 L79 113 L67 117 Z" fill="#EAF1F6" stroke="#8FA9BC" stroke-width="2"/>`;
+    for (let i = 0; i < Math.min(n, 6); i++){
+      inside += `<use href="#sym-pouch" x="${11 + (i % 3) * 17}" y="${48 + Math.floor(i / 3) * 22}" width="14" height="18"/>`;
+    }
+  } else {
+    inside = `<rect x="56" y="54" width="4" height="28" rx="2" fill="#8FA9BC"/>`;
+  }
+  return `<svg viewBox="0 0 82 124" xmlns="http://www.w3.org/2000/svg" aria-label="Fridge">
+    <rect x="3" y="3" width="64" height="116" rx="8" fill="#F4F8FB" stroke="#8FA9BC" stroke-width="2.5"/>
+    <line x1="3" y1="40" x2="67" y2="40" stroke="#8FA9BC" stroke-width="2.5"/>
+    <rect x="56" y="14" width="4" height="16" rx="2" fill="#8FA9BC"/>
+    ${inside}
+    <rect x="8" y="119" width="8" height="4" fill="#8FA9BC"/><rect x="54" y="119" width="8" height="4" fill="#8FA9BC"/>
+  </svg>`;
+}
+function doorSVG(){
+  return `<svg viewBox="0 0 44 84"><rect x="1" y="1" width="42" height="82" rx="3" fill="#D9B38C"/><rect x="5" y="5" width="34" height="78" rx="2" fill="#A87B52"/>
+    <rect x="9" y="10" width="26" height="28" rx="2" fill="#B68A60"/><rect x="9" y="44" width="26" height="32" rx="2" fill="#B68A60"/><circle cx="33" cy="44" r="2.5" fill="#F3D27A"/></svg>`;
+}
+function shopSVG(){
+  let stripes = '', scallop = '';
+  for (let i = 0; i < 6; i++) stripes += `<rect x="${10 + i * 16}" y="22" width="8" height="12" fill="#fff" opacity=".85"/>`;
+  for (let i = 0; i < 13; i++) scallop += `<circle cx="${8 + i * 8}" cy="34" r="4" fill="#EA8C36"/>`;
+  return `<svg viewBox="0 0 110 110" aria-label="Dairy shop">
+    <rect x="8" y="34" width="94" height="74" rx="4" fill="#FFF3E3" stroke="#C96F1F" stroke-width="2"/>
+    <path d="M4 34 L106 34 L100 22 L10 22 Z" fill="#EA8C36"/>${stripes}${scallop}
+    <rect x="20" y="4" width="70" height="16" rx="3" fill="#2B6FA3"/>
+    <text x="55" y="15.5" text-anchor="middle" font-family="Poppins,sans-serif" font-weight="700" font-size="8.5" fill="#fff">DAIRY SHOP</text>
+    <rect x="15" y="50" width="40" height="32" fill="#DDEFFA" stroke="#C96F1F" stroke-width="2"/>
+    <use href="#sym-pouch" x="18" y="58" width="11" height="15"/><use href="#sym-pouch" x="30" y="58" width="11" height="15"/><use href="#sym-pouch" x="42" y="58" width="11" height="15"/>
+    <rect x="63" y="56" width="28" height="52" rx="2" fill="#C96F1F"/><circle cx="86" cy="83" r="2" fill="#FFE29A"/>
+  </svg>`;
+}
+const ICONS = {
+  doc: `<svg viewBox="0 0 60 70"><rect x="6" y="4" width="48" height="62" rx="5" fill="#fff" stroke="#4A9BD1" stroke-width="2.5"/>
+        <rect x="14" y="14" width="32" height="4" rx="2" fill="#4A9BD1"/><rect x="14" y="24" width="28" height="3" rx="1.5" fill="#B7CFE0"/><rect x="14" y="31" width="32" height="3" rx="1.5" fill="#B7CFE0"/>
+        <rect x="12" y="38" width="36" height="12" rx="2" fill="#FBE9DA" stroke="#EA8C36" stroke-width="1.5"/><rect x="14" y="55" width="22" height="3" rx="1.5" fill="#B7CFE0"/></svg>`,
+  atm: `<svg viewBox="0 0 60 80"><rect x="6" y="4" width="48" height="74" rx="5" fill="#2B6FA3"/><rect x="12" y="10" width="36" height="24" rx="3" fill="#DDEFFA"/>
+        <text x="30" y="26" text-anchor="middle" font-family="Poppins,sans-serif" font-weight="800" font-size="9" fill="#2B6FA3">₹1,000</text>
+        <g fill="#B7CFE0">${[0,1,2].map(r => [0,1,2].map(c => `<rect x="${15 + c * 11}" y="${40 + r * 8}" width="8" height="5" rx="1"/>`).join('')).join('')}</g>
+        <rect x="16" y="66" width="28" height="5" rx="2" fill="#1B4A66"/></svg>`,
+  seat: `<svg viewBox="0 0 70 70"><rect x="10" y="6" width="30" height="40" rx="8" fill="#4B7A4A"/><rect x="8" y="40" width="44" height="12" rx="5" fill="#5E965D"/>
+        <rect x="12" y="52" width="5" height="14" fill="#555"/><rect x="43" y="52" width="5" height="14" fill="#555"/>
+        <rect x="40" y="4" width="28" height="16" rx="4" fill="#fff" stroke="#EA8C36" stroke-width="2"/><text x="54" y="15.5" text-anchor="middle" font-family="Poppins,sans-serif" font-weight="800" font-size="7" fill="#C96F1F">1 LEFT</text></svg>`,
+  printer: `<svg viewBox="0 0 70 60"><rect x="18" y="4" width="34" height="18" fill="#fff" stroke="#93A5AB" stroke-width="2"/><rect x="6" y="20" width="58" height="26" rx="5" fill="#54666D"/>
+        <rect x="16" y="38" width="38" height="18" fill="#fff" stroke="#93A5AB" stroke-width="2"/><circle cx="54" cy="28" r="3" fill="#7CD67C"/></svg>`,
+  clipboard: `<svg viewBox="0 0 50 60"><rect x="4" y="6" width="42" height="52" rx="4" fill="#D9B38C"/><rect x="9" y="12" width="32" height="42" fill="#fff"/><rect x="17" y="2" width="16" height="8" rx="2" fill="#93A5AB"/>
+        <path d="M13 22 h24 M13 30 h24 M13 38 h18" stroke="#B7CFE0" stroke-width="3"/></svg>`,
+};
+
+/* =========================================================
+   PEOPLE
+   ========================================================= */
+function people(){
+  const you = (P.names.you || '').trim();
+  return [
+    { id:0, isYou:true, name: you || 'You', look:LOOKS[0] },
+    ...P.names.mates.map((n, i) => ({ id:i + 1, isYou:false, name:(n || '').trim() || ('Flatmate ' + (i + 1)), look:LOOKS[i + 1] })),
+  ];
+}
+const tagOf = p => p.isYou ? (P.names.you.trim() ? esc(P.names.you.trim()) + ' (you)' : 'You') : esc(p.name);
+const said = (p, you, them) => p.isYou ? you : them.replace(/\{n\}/g, esc(p.name));
+const mateNames = () => people().slice(1).map(p => esc(p.name));
+
+/* =========================================================
+   NAVIGATION
+   ========================================================= */
+const CHAPTERS = ['Where It Happens','Your Sunday','The Morning','Reflection','The Concept','Quiz'];
+function renderStepper(){
+  $('#stepper').innerHTML = CHAPTERS.map((t, i) => {
+    const n = i + 1, cls = ['step-item'];
+    if (P.chapter === 7 || n < P.chapter) cls.push('done');
+    if (n === P.chapter) cls.push('active');
+    if (n <= P.reached) cls.push('reached');
+    return `<button class="${cls.join(' ')}" data-step="${n}" ${n <= P.reached ? '' : 'tabindex="-1"'} aria-label="Chapter ${n}: ${t}">
+      <span class="step-line"></span><span class="step-circle">${n}</span><span class="step-label">${t}</span></button>`;
+  }).join('');
+}
+$('#stepper').addEventListener('click', e => {
+  const b = e.target.closest('.step-item'); if (!b) return;
+  const n = +b.dataset.step;
+  if (n <= P.reached && n !== P.chapter) go(n);
+});
+const ENTER = {};
+function go(n){
+  $$('.section').forEach(s => s.classList.remove('active-view'));
+  $('#sec-' + n).classList.add('active-view');
+  P.chapter = n;
+  if (n <= 6) P.reached = Math.max(P.reached || 1, n);
+  save(); renderStepper();
+  if (ENTER[n]) ENTER[n]();
+  window.scrollTo({ top:0, behavior:'smooth' });
+}
+function reveal(el){
+  el.classList.remove('hidden'); el.classList.add('show');
+  setTimeout(() => el.scrollIntoView({ behavior:'smooth', block:'nearest' }), 60);
 }
 
-/* =========================================================================
-   CHALLENGE — zero-friction free text, any idea accepted
-   ========================================================================= */
-document.querySelectorAll('.idea-chip').forEach(chip => {
-  chip.addEventListener('click', () => {
-    const ta = document.getElementById('challenge-input');
-    ta.value = chip.dataset.idea;
-    ta.dispatchEvent(new Event('input'));
-    ta.focus();
+/* =========================================================
+   CHAPTER 1: WHERE IT HAPPENS
+   ========================================================= */
+let W = null;
+ENTER[1] = function(){
+  if (W) return;
+  const [a, b, c, d] = pickNames(4, [P.names.you, ...P.names.mates]);
+  const looks = shuffle(LOOKS);
+  W = [
+    { id:'doc', title:'One shared document', icon:ICONS.doc,
+      text:`${a} and ${b} open the same team report and both rewrite the same paragraph at the same time.`,
+      boom:`Whoever saves last wins. The other person's work quietly disappears, and nobody gets told.` },
+    { id:'atm', title:'One bank account, two ATMs', icon:ICONS.atm,
+      text:`${c} and ${d} share an account with ₹1,000 in it. Each withdraws ₹800 at a different ATM, at almost the same second.`,
+      boom:`Both ATMs see ₹1,000, so both say "OK". The bank pays out ₹1,600 from an account that only had ₹1,000.` },
+    { id:'seat', title:'The last seat on the train', icon:ICONS.seat,
+      text:`One seat is left on the 6 p.m. train. ${b} and ${c} tap "Book" on their phones at the same moment.`,
+      boom:`Both of them see "1 seat left", and both pay. Only one of them can sit in that seat.` },
+    { id:'fridge', title:'One fridge, four flatmates', icon:fridgeSVG(false, 0),
+      text:`Four flatmates share one fridge. Each of them wakes up at a different time, and nobody can see what the others are doing.`,
+      boom:`Hmm. What could go wrong with milk? Let's find out. This one is your fridge.` },
+  ];
+  $('#where-grid').innerHTML = W.map((s, i) => `
+    <div class="card where-card" data-id="${s.id}">
+      <div class="mini">${person(looks[i % 6], 'neutral')}${s.icon}${person(looks[(i + 3) % 6], 'neutral')}</div>
+      <h3>${s.title}</h3>
+      <p>${s.text}</p>
+      <button class="btn ghost small ask">What could go wrong? 🤔</button>
+      <div class="reveal">${s.boom}</div>
+    </div>`).join('');
+  $$('#where-grid .where-card').forEach(card => {
+    card.querySelector('.ask').addEventListener('click', () => {
+      card.classList.add('open');
+      card.querySelectorAll('.mini svg.person').forEach((svg, k) => {
+        const look = looks[(W.findIndex(s => s.id === card.dataset.id) + k * 3) % 6];
+        svg.outerHTML = person(look, 'worried');
+      });
+      if (!P.opened.includes(card.dataset.id)){ P.opened.push(card.dataset.id); save(); }
+      updateWhereBtn();
+    });
+    if (P.opened.includes(card.dataset.id)) card.classList.add('open');
   });
+  updateWhereBtn();
+};
+function updateWhereBtn(){
+  const b = $('#btn-1-next'), n = P.opened.length;
+  b.disabled = n < 2;
+  b.textContent = n < 2 ? `Open at least two situations (${n}/2)` : 'They all go wrong the same way. Let\'s find out how, in your own kitchen ➜';
+}
+$('#btn-1-next').addEventListener('click', () => go(2));
+
+/* =========================================================
+   CHAPTER 2: YOUR SUNDAY
+   ========================================================= */
+const CHOICE_FB = {
+  buy:  'Sounds sensible. Tea needs milk, and the shop is only ten minutes away.',
+  wait: 'Fair enough. Why should you be the one to walk? Someone else will surely go.',
+  skip: 'Bold. No tea is better than a walk on a lazy Sunday.',
+};
+ENTER[2] = function(){
+  const ps = people();
+  $('#cast-edit').innerHTML = ps.map(p => `
+    <div class="card cast-slot ${p.isYou ? 'you' : ''}">
+      <span class="who">${p.isYou ? 'This is you' : 'Flatmate ' + p.id}</span>
+      ${person(p.look, 'sleepy')}
+      <input type="text" maxlength="14" data-slot="${p.id}" value="${p.isYou ? esc(P.names.you) : esc(P.names.mates[p.id - 1])}"
+        placeholder="${p.isYou ? 'Your name' : 'Name'}" aria-label="${p.isYou ? 'Your name' : 'Flatmate ' + p.id + ' name'}">
+    </div>`).join('');
+  $$('#cast-edit input').forEach(inp => inp.addEventListener('input', () => {
+    const k = +inp.dataset.slot, v = inp.value.replace(/\s+/g, ' ').slice(0, 14);
+    if (k === 0) P.names.you = v; else P.names.mates[k - 1] = v;
+    save(); renderChooseScene();
+  }));
+  $$('#choice-opts .chip').forEach(b => b.classList.toggle('on', b.dataset.choice === P.choice));
+  if (P.choice){ $('#choice-fb').textContent = CHOICE_FB[P.choice]; $('#choice-fb').classList.remove('hidden'); }
+  $('#btn-2-next').disabled = !P.choice;
+  renderChooseScene();
+};
+function renderChooseScene(){
+  const you = people()[0];
+  $('#choose-scene').innerHTML = person(you.look, P.choice === 'buy' ? 'happy' : P.choice === 'skip' ? 'sleepy' : 'worried') + fridgeSVG(true, 0);
+}
+$('#btn-roll').addEventListener('click', () => {
+  P.names.mates = pickNames(3, [P.names.you]); save(); ENTER[2]();
 });
-document.getElementById('challenge-input').addEventListener('input', (e) => {
-  document.getElementById('challenge-submit').disabled = e.target.value.trim().length === 0;
+$('#choice-opts').addEventListener('click', e => {
+  const b = e.target.closest('.chip'); if (!b) return;
+  P.choice = b.dataset.choice; save();
+  $$('#choice-opts .chip').forEach(x => x.classList.toggle('on', x === b));
+  $('#choice-fb').textContent = CHOICE_FB[P.choice]; $('#choice-fb').classList.remove('hidden');
+  $('#btn-2-next').disabled = false;
+  renderChooseScene();
 });
-document.getElementById('challenge-submit').addEventListener('click', () => {
-  const resp = document.getElementById('challenge-response');
-  resp.textContent = "🎉 Good idea! The flat tried something similar: a small whiteboard next to the fridge. Let's see what happens when everyone can see it.";
-  resp.classList.add('show');
-  document.getElementById('to-scene3-row').style.display = 'flex';
-  document.getElementById('challenge-submit').disabled = true;
+$('#btn-2-back').addEventListener('click', () => go(1));
+$('#btn-2-next').addEventListener('click', () => { resetMorning(); go(3); });
+
+/* =========================================================
+   CHAPTER 3: THE MORNING (simulation)
+   ========================================================= */
+const ROOM_X = [7, 15.5, 24, 32.5];
+const WAIT_X = [36, 41, 46, 51];
+const BOARD_X = 47, FRIDGE_X = 58, SHOP_X = 90;
+const SHOP_Q = [80, 84.5, 89, 93.5];
+const KITCHEN_X = [42, 49, 63, 70];
+const M = { phase:'idle', tok:0, bought:0, trips:0, run1:null, tapped:new Set() };
+
+class Aborted {}
+function delay(ms, tok){ return new Promise((res, rej) => setTimeout(() => (tok === M.tok ? res() : rej(new Aborted())), ms)); }
+
+function setupStage(){
+  const ps = people();
+  $('#stage').innerHTML = `
+    <div class="zone" style="left:20%">Bedrooms</div>
+    <div class="zone" style="left:${(BOARD_X + FRIDGE_X) / 2}%">Kitchen</div>
+    <div class="zone" style="left:${SHOP_X}%">Shop</div>
+    <div class="divider" style="left:39%"></div>
+    ${ps.map(p => `<div class="prop door" style="left:${ROOM_X[p.id]}%">${doorSVG()}</div>`).join('')}
+    <div class="wb" id="wb" style="left:${BOARD_X}%"><div class="wb-title"></div><div id="wb-text">&nbsp;</div></div>
+    <div class="prop fridge" id="fridge" style="left:${FRIDGE_X}%">${fridgeSVG(false, 0)}</div>
+    <div class="packets" id="packets" style="left:${FRIDGE_X}%"></div>
+    <div class="road" style="left:66%;width:13%"></div>
+    <div class="road-label" style="left:72.5%">10 min walk →</div>
+    <div class="prop shop" style="left:${SHOP_X}%">${shopSVG()}</div>
+    ${ps.map(p => `
+      <div class="actor ${p.isYou ? 'you' : ''}" id="actor-${p.id}" style="left:${ROOM_X[p.id]}%;bottom:${4 + p.id * 2.2}%;z-index:${10 + p.id}">
+        <div class="bubble"></div><div class="fig">${person(p.look, 'sleepy')}</div><div class="tag">${tagOf(p)}</div>
+      </div>`).join('')}`;
+}
+function mood(p, m, hold){ $('#actor-' + p.id + ' .fig').innerHTML = person(p.look, m, hold); }
+function bubble(p, text){
+  $$('.actor .bubble').forEach(b => b.classList.remove('show'));
+  if (!p) return;
+  const b = $('#actor-' + p.id + ' .bubble'); b.innerHTML = text; b.classList.add('show');
+}
+async function walk(p, x, tok, ms){
+  const a = $('#actor-' + p.id);
+  a.style.left = x + '%'; a.classList.add('walking');
+  try { await delay(ms || 1100, tok); } finally { a.classList.remove('walking'); }
+}
+function narr(html){ $('#narr').innerHTML = html; }
+function log(html, cls){ const li = document.createElement('li'); li.innerHTML = html; if (cls) li.className = cls; $('#log-list').appendChild(li); }
+let fridgeCount = 0;
+function fridge(open){ $('#fridge').innerHTML = fridgeSVG(open, fridgeCount); }
+function addPacket(){
+  fridgeCount++; M.bought++; $('#c-bought').textContent = M.bought;
+  $('#packets').insertAdjacentHTML('beforeend', pouch(20));
+  if (M.bought > 1){ const f = $('#fridge'); f.classList.remove('shake'); void f.offsetWidth; f.classList.add('shake'); }
+}
+function addTrip(){ M.trips++; $('#c-trips').textContent = M.trips; }
+function resetCounters(){
+  M.bought = 0; M.trips = 0; fridgeCount = 0;
+  $('#c-bought').textContent = '0'; $('#c-trips').textContent = '0';
+  $('#packets').innerHTML = ''; fridge(false);
+}
+
+function resetMorning(){
+  M.tok++; M.phase = 'idle'; M.run1 = null; M.tapped = new Set();
+  setupStage(); fridgeCount = 0;
+  $('#counters').classList.add('hidden');
+  $('#log-list').innerHTML = ''; $('#log').open = false;
+  ['#panel-tally1','#panel-blame','#panel-idea','#panel-compare'].forEach(id => $(id).classList.remove('show'));
+  $('#panel-hint').classList.add('show');
+  ['#blame-thought','#blame-end','#blame-next','#idea-reply','#run2-row'].forEach(id => $(id).classList.add('hidden'));
+  $('#btn-start').classList.remove('hidden'); $('#btn-start').disabled = false; $('#btn-start').textContent = '☀️ Start Morning';
+  $('#morning-title').textContent = 'Sunday, 7 a.m.';
+  narr('Everyone is still asleep. Press <b>Start Morning</b> and watch what each of you does.');
+  $('#idea-input').value = P.idea || ''; $('#btn-idea').disabled = !(P.idea || '').trim();
+}
+ENTER[3] = function(){ if (!$('#actor-0')) resetMorning(); };
+
+/* ---- Morning 1: everyone decides alone ---- */
+async function runMorning1(){
+  const tok = ++M.tok; M.phase = 'run1';
+  setupStage(); resetCounters(); $('#log-list').innerHTML = '';
+  $('#counters').classList.remove('hidden');
+  $('#btn-start').disabled = true; $('#btn-start').textContent = '☀️ Morning in progress…';
+  const ps = people(), order = shuffle(ps), away = [], waited = [], record = {};
+  try {
+    narr('It\'s 7 a.m. Everyone wakes up at a different time…');
+    await delay(900, tok);
+    for (const p of order){
+      mood(p, 'neutral'); bubble(p, 'Mmm… tea time!');
+      narr(said(p, 'You wake up and want tea.', '<b>{n}</b> wakes up and wants tea.'));
+      log(said(p, 'You wake up.', '{n} wakes up.'));
+      await delay(900, tok);
+      bubble(null); await walk(p, FRIDGE_X - 5, tok);
+      fridge(true); mood(p, 'worried'); bubble(p, 'No milk?!');
+      const gone = away.map(x => x.isYou ? 'you' : esc(x.name));
+      record[p.id] = { order: order.indexOf(p) + 1, gone };
+      narr(said(p, 'You open the fridge. <b>No milk.</b>', '<b>{n}</b> opens the fridge. <b>No milk.</b>') +
+        (gone.length ? ` <i>(${andList(gone)} ${gone.length > 1 ? 'are' : 'is'} already at the shop, but nothing in the kitchen says so.)</i>` : ''));
+      log(said(p, 'You find the fridge empty.', '{n} finds the fridge empty.'), 'bad');
+      await delay(1000, tok); fridge(false);
+      if (p.isYou && P.choice === 'wait'){
+        bubble(p, 'Someone else will probably go…'); record[p.id].action = 'waited';
+        log('You decide to wait for someone else to go.');
+        await walk(p, ROOM_X[p.id], tok); waited.push(p); continue;
+      }
+      if (p.isYou && P.choice === 'skip'){
+        bubble(p, 'Forget it. No tea today.'); record[p.id].action = 'skipped';
+        log('You give up on tea and go back to bed.');
+        await walk(p, ROOM_X[p.id], tok); mood(p, 'sleepy'); continue;
+      }
+      bubble(p, 'I\'ll go and get some.');
+      record[p.id].action = 'bought';
+      await walk(p, SHOP_Q[away.length], tok, 1300);
+      away.push(p); addTrip(); bubble(null);
+      log(said(p, 'You walk to the shop.', '{n} walks to the shop.'), 'trip');
+    }
+    for (const p of waited){
+      mood(p, 'neutral'); narr('You check again. Surely someone has bought milk by now?');
+      await walk(p, FRIDGE_X - 5, tok); fridge(true); mood(p, 'worried'); bubble(p, 'Still nothing! Fine, I\'ll go.');
+      const gone = away.map(x => esc(x.name));
+      record[p.id].gone = gone;
+      log('You find the fridge still empty, so you go to the shop.', 'bad');
+      await delay(1000, tok); fridge(false);
+      await walk(p, SHOP_Q[away.length], tok, 1300); away.push(p); addTrip(); bubble(null);
+      log('You walk to the shop.', 'trip');
+    }
+    narr('Meanwhile, at the shop, there\'s a queue…'); await delay(1100, tok);
+    for (const p of away){
+      mood(p, 'happy', 'milk'); bubble(p, 'Got it!');
+      await walk(p, FRIDGE_X - 5, tok, 1300);
+      fridge(true); addPacket(); mood(p, M.bought > 1 ? 'worried' : 'happy');
+      bubble(p, M.bought > 1 ? 'Wait… there\'s already milk here?' : 'Milk for everyone!');
+      narr(said(p, 'You come back and put your packet in the fridge.', '<b>{n}</b> comes back and puts a packet in the fridge.') + ` That makes <b>${M.bought}</b>.`);
+      log(said(p, 'You bring back a packet.', '{n} brings back a packet.') + ` Packets in the fridge: ${M.bought}.`, M.bought > 1 ? 'bad' : 'good');
+      await delay(1100, tok); fridge(false);
+      await walk(p, KITCHEN_X[p.id], tok, 800);
+    }
+    bubble(null);
+    narr(`<b>${M.bought} packets of milk.</b> Only one was needed. The fridge is stuffed, and ${M.bought - 1} ${M.bought - 1 === 1 ? 'packet' : 'packets'} will go sour.`);
+    fridge(true);
+    M.run1 = { bought: M.bought, trips: M.trips, record, order: order.map(p => p.id) };
+    P.run1Bought = M.bought; save();
+    M.phase = 'blame';
+    $('#btn-start').textContent = '✓ Morning 1 done';
+    showTally1();
+  } catch (e){ if (!(e instanceof Aborted)) throw e; }
+}
+function showTally1(){
+  const b = M.run1.bought, you = M.run1.record[0];
+  $('#tally1-title').textContent = `${b} packets bought. 1 was needed.`;
+  $('#tally1-pouches').innerHTML = Array.from({ length:b }, () => pouch(46)).join('');
+  let t = 'Everyone came home proud of fixing the milk problem.';
+  if (you.action === 'skipped') t = `You stayed in bed, and the others still came back with ${b} packets. Doing nothing didn't help either.`;
+  if (you.action === 'waited') t = 'You waited for someone else to go. When nothing changed, you went too, and so did everyone else.';
+  $('#tally1-text').textContent = t;
+  $('#panel-hint').classList.remove('show');
+  reveal($('#panel-tally1'));
+}
+
+/* ---- "Who messed up?" ---- */
+$('#btn-to-blame').addEventListener('click', () => {
+  const b = M.run1.bought;
+  $('#blame-q').textContent = pick([
+    'So who made the mistake?',
+    `${b} packets of milk, 1 needed. Whose fault is it?`,
+    `The flat paid for ${b - 1} extra ${b - 1 === 1 ? 'packet' : 'packets'}. Who should pay for ${b - 1 === 1 ? 'it' : 'them'}?`,
+    'Your flatmates are arguing about the extra milk. Who\'s to blame?',
+  ]);
+  $('#blame-row').innerHTML = people().map(p => `
+    <button class="blame-btn" data-id="${p.id}">${person(p.look, 'worried')}<span>${p.isYou ? 'Me' : esc(p.name)}</span></button>`).join('') +
+    '<button class="blame-btn nobody" data-id="nobody">🤷<span>Nobody?</span></button>';
+  reveal($('#panel-blame'));
+});
+function reasonFor(p){
+  const r = M.run1.record[p.id], gone = r.gone || [];
+  if (r.action === 'skipped') return `I skipped tea and went back to bed. But that didn't save anything: the others still came back with <b>${M.run1.bought} packets</b>.`;
+  if (r.action === 'waited') return `I waited, hoping someone would go. When I checked again the fridge was <b>still empty</b>. Nothing told me ${andList(gone) || 'anyone'} had already left. So I went too.`;
+  if (!gone.length) return `I was the first one up. The fridge was empty, so of course I went to buy milk. What else should I have done?`;
+  return `When I opened the fridge it was <b>empty</b>. ${andList(gone)} had already left for the shop, but there was <b>no way for me to know</b> that. Buying milk was the sensible thing to do.`;
+}
+$('#blame-row').addEventListener('click', e => {
+  const b = e.target.closest('.blame-btn'); if (!b) return;
+  $$('#blame-row .blame-btn').forEach(x => x.classList.remove('tapped'));
+  b.classList.add('tapped');
+  const th = $('#blame-thought');
+  if (b.dataset.id === 'nobody'){ th.classList.add('hidden'); M.tapped.add('nobody'); }
+  else {
+    const p = people()[+b.dataset.id];
+    th.innerHTML = `<b>${p.isYou ? 'You think' : esc(p.name) + ' thinks'}:</b> "${reasonFor(p)}"`;
+    th.classList.remove('hidden');
+    b.querySelector('svg').outerHTML = person(p.look, 'thinking');
+    M.tapped.add(p.id);
+  }
+  if (M.tapped.has('nobody') || M.tapped.size >= 2){
+    const end = $('#blame-end');
+    end.innerHTML = '<b>Nobody did anything wrong.</b> Every choice made sense with what that person could see. ' +
+      'What went wrong is something nobody could see: <b>whether someone else was already on it.</b>';
+    end.classList.remove('hidden'); $('#blame-next').classList.remove('hidden');
+    P.blame = Array.from(M.tapped); save();
+  }
+});
+$('#btn-to-idea').addEventListener('click', () => {
+  $('#idea-chips').innerHTML = [
+    ['📝 Leave a note', 'Leave a note on the fridge before going.'],
+    ['💬 Group chat', 'Send a message in the flat group chat.'],
+    ['📞 Ask first', 'Ask the others before going to the shop.'],
+    ['🙋 One person in charge', 'Make one person in charge of buying milk.'],
+    ['🥛 Keep spare milk', 'Always keep an extra packet of milk.'],
+  ].map(([l, t]) => `<button class="chip" data-t="${esc(t)}">${l}</button>`).join('');
+  reveal($('#panel-idea'));
+});
+$('#idea-chips').addEventListener('click', e => {
+  const b = e.target.closest('.chip'); if (!b) return;
+  $('#idea-input').value = b.dataset.t; $('#btn-idea').disabled = false; $('#idea-input').focus();
+});
+$('#idea-input').addEventListener('input', e => { $('#btn-idea').disabled = !e.target.value.trim(); });
+
+/* ---- reply that depends on the idea ---- */
+const IDEA_BUCKETS = [
+  { re:/note|board|sticky|paper|write|chalk|sign|list/i, replies:[
+    'A written note is exactly the right instinct: something everyone sees <b>before</b> they act.',
+    'Yes! Something written down, right where people look, works even when everyone else is asleep.' ] },
+  { re:/chat|message|whats ?app|text|group|sms|telegram/i, replies:[
+    'A chat works only if people read it before they open the fridge. This morning the phones were charging in the hall.',
+    'Messages help, but only if everyone checks their phone first, every single time. Half the flat was still asleep.' ] },
+  { re:/call|phone|ask|tell|shout|knock|wake/i, replies:[
+    'Asking first works if someone is awake to answer. On a sleepy Sunday, nobody was.',
+    'Talking it through is great, but the rule has to work even when everyone else is asleep.' ] },
+  { re:/assign|one person|in charge|duty|turn|roster|rota|schedule|responsib|only .* buy/i, replies:[
+    'One person in charge stops double buying, until that person is away or asleep and nobody gets milk at all.',
+    'A milk monitor! It works, but then everyone waits on one person. What if whoever is up first could handle it safely?' ] },
+  { re:/extra|spare|stock|more milk|bulk|two packets|always keep|backup/i, replies:[
+    'Spare milk hides the problem until the spare runs out, and then all four of you are back at the shop.',
+    'A backup helps for one morning. The real question is how to stop four people making the same trip.' ] },
+];
+function ideaReply(text){
+  const bucket = IDEA_BUCKETS.find(b => b.re.test(text));
+  const first = bucket ? pick(bucket.replies) : pick([
+    'Interesting idea! Whatever the rule is, it needs one thing: before going, you must be able to <b>see</b> that someone else is already going.',
+    'Nice thinking. Any rule that works has to let the next person know that someone is already on it.' ]);
+  return first + '<br><br>Here\'s what your flat tried: a small <b>whiteboard stuck next to the fridge</b>. Before you go to the shop, you check it. If it\'s empty, you write your name. When you\'re back, you wipe it.';
+}
+$('#btn-idea').addEventListener('click', () => {
+  P.idea = $('#idea-input').value.trim(); save();
+  const r = $('#idea-reply'); r.innerHTML = ideaReply(P.idea); r.classList.remove('hidden');
+  $('#run2-row').classList.remove('hidden');
+  setTimeout(() => $('#run2-row').scrollIntoView({ behavior:'smooth', block:'nearest' }), 60);
 });
 
-/* ============================================================
-   EVENT WIRING
-   ============================================================ */
-document.getElementById('btn-puzzle-continue').addEventListener('click', () => showSection('sec-briefing'));
-document.getElementById('btn-briefing-back').addEventListener('click', () => showSection('sec-puzzle'));
-document.getElementById('btn-briefing-start').addEventListener('click', initLevel);
-document.getElementById('btn-case-back').addEventListener('click', quitToBriefing);
+/* ---- Morning 2: the whiteboard ---- */
+async function runMorning2(){
+  const tok = ++M.tok; M.phase = 'run2';
+  $('#btn-run2').disabled = true;
+  setupStage(); resetCounters();
+  $('#morning-title').textContent = 'Next Sunday, 7 a.m. (with a whiteboard)';
+  $('#btn-start').textContent = '☀️ Morning 2 in progress…';
+  log('<b>Morning 2, with a whiteboard next to the fridge</b>');
+  window.scrollTo({ top: $('#sec-3').offsetTop - 10, behavior:'smooth' });
+  const ps = people(), order = shuffle(ps), first = order[0], rest = order.slice(1);
+  const wb = $('#wb'), wbText = $('#wb-text');
+  P.run2First = first.isYou ? (P.names.you.trim() || 'You') : first.name; save();
+  try {
+    wb.querySelector('.wb-title').textContent = 'Whiteboard';
+    wb.classList.add('show'); wbText.innerHTML = '&nbsp;';
+    narr('Same flat, same four people. The only new thing is a small whiteboard next to the fridge.');
+    await delay(1300, tok);
+    mood(first, 'neutral'); bubble(first, 'Tea time!');
+    narr(said(first, 'You wake up first.', '<b>{n}</b> wakes up first.'));
+    await delay(800, tok); bubble(null);
+    await walk(first, FRIDGE_X - 5, tok); fridge(true); mood(first, 'worried'); bubble(first, 'No milk. Let me check the board…');
+    await delay(1000, tok); fridge(false);
+    await walk(first, BOARD_X, tok, 600);
+    bubble(first, 'Board is empty, so nobody\'s gone yet. I\'ll write my name.');
+    wbText.textContent = 'Buying milk: ' + (first.isYou ? (P.names.you.trim() || 'me') : first.name);
+    wb.classList.add('flash'); setTimeout(() => wb.classList.remove('flash'), 700);
+    narr(said(first, 'You find no milk, check the empty board and <b>write your name on it</b>.', '<b>{n}</b> finds no milk, checks the empty board and <b>writes their name on it</b>.'));
+    log(said(first, 'You write "buying milk" on the board and leave.', '{n} writes "buying milk" on the board and leaves.'), 'trip');
+    await delay(1300, tok); bubble(null);
+    await walk(first, SHOP_Q[0], tok, 1400); addTrip();
+    for (const p of rest){
+      mood(p, 'neutral'); bubble(p, 'Mmm… tea!');
+      narr(said(p, 'You wake up and want tea.', '<b>{n}</b> wakes up and wants tea.'));
+      await delay(700, tok); bubble(null);
+      await walk(p, FRIDGE_X - 5, tok); fridge(true); mood(p, 'worried'); bubble(p, 'No milk… but wait, the board!');
+      await delay(900, tok); fridge(false);
+      mood(p, 'happy');
+      bubble(p, `${first.isYou ? 'You\'re' : esc(first.name) + '\'s'} already on it. I'll wait.`);
+      narr(said(p, 'You read the board and <b>stay home</b>.', '<b>{n}</b> reads the board and <b>stays home</b>.'));
+      log(said(p, 'You read the board and stay home.', '{n} reads the board and stays home.'), 'good');
+      await delay(1100, tok); bubble(null);
+      await walk(p, WAIT_X[p.id], tok, 700);
+    }
+    narr('Meanwhile, at the shop…'); await delay(900, tok);
+    mood(first, 'happy', 'milk');
+    await walk(first, FRIDGE_X - 5, tok, 1400);
+    fridge(true); addPacket(); bubble(first, 'Milk\'s here! Wiping my name off.');
+    wbText.innerHTML = '&nbsp;';
+    log(said(first, 'You bring back one packet and wipe the board.', '{n} brings back one packet and wipes the board.'), 'good');
+    await delay(1200, tok); fridge(false); bubble(null);
+    for (const p of ps){ mood(p, 'happy', 'tea'); $('#actor-' + p.id).style.left = KITCHEN_X[p.id] + '%'; }
+    narr('<b>One trip. One packet. Four cups of tea.</b> ☕');
+    log('Everyone has tea. One packet bought.', 'good');
+    await delay(1300, tok);
+    M.phase = 'compare'; P.morningDone = true; save();
+    $('#btn-start').classList.add('hidden');
+    showCompare(); confetti();
+  } catch (e){ if (!(e instanceof Aborted)) throw e; }
+}
+function showCompare(){
+  const b = M.run1 ? M.run1.bought : (P.run1Bought || 4), t = M.run1 ? M.run1.trips : b;
+  $('#cmp-1').textContent = b;
+  $('#cmp-1-p').innerHTML = Array.from({ length:b }, () => pouch(34)).join('');
+  $('#cmp-2-p').innerHTML = pouch(34);
+  $('#cmp-1-t').textContent = `${t} ${t === 1 ? 'trip' : 'trips'} to the shop`;
+  $('#cmp-text').innerHTML = `Nobody became smarter or kinder. The whiteboard just let everyone <b>see</b> that someone was already on it. That saved ${b - 1} wasted ${b - 1 === 1 ? 'packet' : 'packets'} and ${t - 1} ${t - 1 === 1 ? 'trip' : 'trips'}.`;
+  reveal($('#panel-compare'));
+}
+$('#btn-start').addEventListener('click', () => { if (M.phase === 'idle') runMorning1(); });
+$('#btn-run2').addEventListener('click', runMorning2);
+$('#btn-replay').addEventListener('click', () => { resetMorning(); $('#btn-run2').disabled = false; window.scrollTo({ top:0, behavior:'smooth' }); });
+$('#btn-3-next').addEventListener('click', () => go(4));
 
-document.getElementById('start-morning-btn').addEventListener('click', async () => {
-  document.getElementById('game-sub').innerHTML = 'Keep watching. See if you notice a pattern.';
-  const myRun = state.runId;
-  await playMorningUncoordinated(myRun);
-});
-document.getElementById('to-quiz-btn').addEventListener('click', () => {
-  buildQuizChoices();
-  document.getElementById('quiz-feedback').textContent = '';
-  document.getElementById('quiz-continue-row').style.display = 'none';
-  document.getElementById('quiz-panel').classList.add('show');
-  document.getElementById('quiz-panel').scrollIntoView({ behavior:'smooth', block:'center' });
-});
-document.getElementById('to-challenge-btn').addEventListener('click', () => {
-  document.getElementById('challenge-panel').classList.add('show');
-  document.getElementById('challenge-panel').scrollIntoView({ behavior:'smooth', block:'center' });
-});
-document.getElementById('to-scene3-btn').addEventListener('click', async () => {
-  document.getElementById('to-scene3-btn').disabled = true;
-  document.getElementById('game-title').textContent = 'The Morning With a Whiteboard';
-  const myRun = state.runId;
-  state.run = 2; renderHUD();
-  resetFridgeDisplay();
-  document.querySelector('.kitchen').scrollIntoView({ behavior:'smooth', block:'start' });
-  await delay(300, myRun);
-  await playMorningCoordinated(myRun);
-});
-document.getElementById('to-complete-btn').addEventListener('click', () => {
-  document.getElementById('complete-milk').textContent = state.milkCount;
-  showSection('sec-complete');
-});
+/* =========================================================
+   CHAPTER 4: REFLECTION
+   ========================================================= */
+function firstName(){ return esc(P.run2First || people()[1].name); }
+const RQ = [
+  { id:'blame', q:() => `Why can't we blame any one of us for the ${P.run1Bought || 4} packets?`,
+    opts:() => ['Everyone acted sensibly on what they could see.', 'Nobody could see who was already at the shop.', 'It was just bad luck.'],
+    keep:'When every choice is reasonable but the result is bad, look at what people could <b>see</b>, not at the people.' },
+  { id:'diff', q:() => 'What was really different on the second morning?',
+    opts:() => ['Same people, same fridge. Only the whiteboard was new.', 'People were less hungry.', 'Someone woke up earlier.'],
+    keep:'One small shared signal changed the whole morning.' },
+  { id:'board', q:() => 'What did the whiteboard do that good intentions couldn\'t?',
+    opts:() => ['It let everyone see that someone was already on it.', 'It reminded us to buy milk.', 'It made the shop closer.'],
+    keep:'Good intentions stay inside your head. A shared note lets everyone else see them.' },
+  { id:'ten', q:() => 'What if ten people lived here instead of four?',
+    opts:() => ['The board still works, as long as everyone checks it first.', 'It breaks. There are too many people.', 'We\'d need ten whiteboards.'],
+    keep:'The rule doesn\'t care how many people there are, as long as everyone checks before acting.' },
+  { id:'explain', q:() => 'Someone new moves in tomorrow. How would you explain the whiteboard rule in one line?',
+    opts:() => ['Check the board first. If it\'s empty, write your name, go, and wipe it when you\'re back.', 'Always buy milk on Sundays.', 'Just ask whoever is in the kitchen.'],
+    keep:'Check, claim, do, release. That\'s the whole rule.' },
+  { id:'forget', q:() => `What if ${firstName()} comes back with milk but forgets to wipe the board?`,
+    opts:() => ['Next time milk runs out, everyone thinks someone is already buying it, and nobody goes.', 'Nothing. The board doesn\'t matter after that.', 'We\'d end up with two packets.'],
+    keep:'A claim that\'s never released blocks everyone else, forever.' },
+  { id:'same', q:() => 'What if two of us read the empty board at exactly the same second?',
+    opts:() => ['We might both write our names and both go. Checking and claiming must happen as one step.', 'That can never happen.', 'The board would stop working for good.'],
+    keep:'Checking and claiming need to happen as one unbreakable step. You\'ll meet this again in the <b>Atomicity</b> case study.' },
+];
+let R = { idx:0, editing:false };
+ENTER[4] = function(){
+  if (!P.reflectSet){ P.reflectSet = shuffle(RQ.map(r => r.id)).slice(0, 3); save(); }
+  R.idx = P.reflectSet.findIndex(id => !P.reflections[id]);
+  if (R.idx < 0) R.idx = 3;
+  drawReflect();
+};
+function drawReflect(){
+  const set = P.reflectSet.map(id => RQ.find(r => r.id === id)), ps = people(), you = ps[0];
+  const dots = `<div class="dots">${set.map((_, i) => `<span class="${i < R.idx || P.reflections[set[i].id] ? 'on' : ''}"></span>`).join('')}</div>`;
+  if (R.idx >= 3){
+    $('#reflect').innerHTML = `
+      <div class="summary-grid">${set.map((r, i) => `
+        <div class="card">
+          <div class="q">${esc(ps[i + 1].name)} wondered: ${r.q()}</div>
+          <div class="cloud mine" style="min-height:0;margin-bottom:26px;">${esc(P.reflections[r.id] || '')}</div>
+          <div class="keep">${r.keep}</div>
+        </div>`).join('')}</div>
+      ${dots}
+      <div class="nav-row">
+        <button class="btn ghost" id="r-redo">✎ Change my answers</button>
+        <button class="btn" id="r-next">Continue to the concept ➜</button>
+      </div>`;
+    $('#r-redo').onclick = () => { R.idx = 0; drawReflect(); };
+    $('#r-next').onclick = () => go(5);
+    return;
+  }
+  const r = set[R.idx], asker = ps[R.idx + 1], ans = P.reflections[r.id];
+  $('#reflect').innerHTML = `
+    <div class="think-stage">
+      <div class="thinker">
+        <div class="cloud">${r.q()}</div>
+        ${person(asker.look, 'thinking')}
+        <span class="tag">${esc(asker.name)}</span>
+      </div>
+      <div class="thinker">
+        <div class="cloud mine ${ans ? '' : 'empty'}" id="my-cloud">${ans ? esc(ans) : 'Hmm… what do you think?'}</div>
+        <span id="you-fig">${person(you.look, ans ? 'happy' : 'neutral', 'tea')}</span>
+        <span class="tag">${tagOf(you)}</span>
+      </div>
+    </div>
+    <div class="reflect-controls">
+      <div class="opts" id="r-opts">${shuffle(r.opts()).map(o => `<button class="chip" data-t="${esc(o)}">${o}</button>`).join('')}</div>
+      <textarea id="r-own" placeholder="…or write your own thought">${ans && !r.opts().includes(ans) ? esc(ans) : ''}</textarea>
+      <div class="nav-row" style="margin-top:12px;">
+        ${R.idx > 0 ? '<button class="btn ghost small" id="r-prev">⬅ Previous</button>' : '<button class="btn ghost small" id="r-back">⬅ Back to the morning</button>'}
+        <button class="btn" id="r-think" ${ans ? '' : 'disabled'}>${ans ? 'Next ➜' : 'Think it 💭'}</button>
+      </div>
+      <div class="keep ${ans ? '' : 'hidden'}" id="r-keep">💡 ${r.keep}</div>
+      ${dots}
+    </div>`;
+  let chosen = ans || '';
+  const setThought = t => {
+    chosen = t; const c = $('#my-cloud');
+    c.textContent = t || 'Hmm… what do you think?'; c.classList.toggle('empty', !t);
+    $('#r-think').disabled = !t; $('#r-think').textContent = 'Think it 💭';
+  };
+  $('#r-opts').addEventListener('click', e => {
+    const b = e.target.closest('.chip'); if (!b) return;
+    $$('#r-opts .chip').forEach(x => x.classList.toggle('on', x === b));
+    $('#r-own').value = ''; setThought(b.dataset.t);
+  });
+  $('#r-own').addEventListener('input', e => { $$('#r-opts .chip').forEach(x => x.classList.remove('on')); setThought(e.target.value.trim()); });
+  $$('#r-opts .chip').forEach(x => x.classList.toggle('on', x.dataset.t === ans));
+  $('#r-think').addEventListener('click', () => {
+    if (P.reflections[r.id] === chosen && $('#r-think').textContent.startsWith('Next')){ R.idx++; drawReflect(); return; }
+    P.reflections[r.id] = chosen; save();
+    $('#you-fig').innerHTML = person(you.look, 'happy', 'tea');
+    $('#r-keep').classList.remove('hidden');
+    $('#r-think').textContent = R.idx === 2 ? 'See all my thoughts ➜' : 'Next ➜';
+    $$('.dots span')[R.idx].classList.add('on');
+    $('#r-think').onclick = null;
+    const btn = $('#r-think').cloneNode(true); $('#r-think').replaceWith(btn);
+    btn.addEventListener('click', () => { R.idx++; drawReflect(); });
+  });
+  if ($('#r-prev')) $('#r-prev').onclick = () => { R.idx--; drawReflect(); };
+  if ($('#r-back')) $('#r-back').onclick = () => go(3);
+}
 
-document.getElementById('btn-pause').addEventListener('click', pauseMission);
-document.getElementById('btn-resume').addEventListener('click', resumeMission);
-document.getElementById('btn-reset').addEventListener('click', resetMission);
-document.getElementById('speed-down').addEventListener('click', () => changeSpeed(-1));
-document.getElementById('speed-up').addEventListener('click', () => changeSpeed(1));
+/* =========================================================
+   CHAPTER 5: THE CONCEPT
+   ========================================================= */
+ENTER[5] = function(){
+  const ps = people(), all = andList(['you', ...mateNames()]), first = firstName();
+  const rows = [
+    ['The fridge and its milk', 'A shared resource'],
+    [`${all.charAt(0).toUpperCase() + all.slice(1)}, each checking the fridge on your own`, 'A race condition'],
+    [`${P.run1Bought || 4} packets bought when 1 was needed`, 'Wasted, duplicated work'],
+    ['The whiteboard', 'A lock (also called a flag or mutex)'],
+    [`${first} writing their name on the board`, 'Acquiring the lock'],
+    ['"Someone\'s already on it, I\'ll stay home"', 'Mutual exclusion'],
+    ['Wiping the board after coming back', 'Releasing the lock'],
+  ];
+  $('#map-body').innerHTML = rows.map(([a, b]) => `<tr><td>${a}</td><td class="tech">${b}</td></tr>`).join('');
+  $('#apply-list').innerHTML = [
+    [ICONS.doc, 'Shared document', 'Editors lock the paragraph you\'re typing in, or merge both sets of changes, so nobody\'s work silently vanishes.'],
+    [ICONS.atm, 'Two ATMs, one account', 'The bank locks the balance while one withdrawal finishes. The second ATM waits, then sees the new balance.'],
+    [ICONS.seat, 'Last train seat', 'The booking system holds (locks) the seat while the first person pays. Everyone else sees "unavailable".'],
+    [fridgeSVG(false, 0), 'Your fridge', 'The whiteboard: check, write your name, go, wipe.'],
+  ].map(([ic, t, d]) => `<div class="apply-item"><div class="ico">${ic}</div><div><b>${t}</b><p>${d}</p></div></div>`).join('');
+  $('#takeaways').innerHTML = `
+    <h3 style="font-size:17px;margin-bottom:12px;color:var(--primary-deep);text-align:center;">🔑 Key takeaways</h3>
+    <p><b>The problem:</b> When several people or programs share one resource and each acts only on what they can see, every decision can make sense and the group still wastes effort or makes mistakes.</p>
+    <p><b>The fix:</b> A small shared signal, like a note, a flag or a lock, lets everyone see what's already taken care of before they act. Separate guesses become one shared decision.</p>
+    <p><b>In computing:</b> Operating systems use locks, semaphores and mutexes so that programs or threads sharing a resource don't get in each other's way, the way ${all} did on Sunday morning.</p>
+    <p><b>Where you'll see it:</b> Two people editing one document, two apps writing to one file, two threads updating one bank balance, two phones booking one seat. It's the same milk problem every time.</p>`;
+};
+$('#btn-5-back').addEventListener('click', () => go(4));
+$('#btn-5-next').addEventListener('click', () => go(6));
 
-document.getElementById('btn-overlay-resume').addEventListener('click', resumeMission);
-document.getElementById('btn-overlay-quit').addEventListener('click', quitToBriefing);
+/* =========================================================
+   CHAPTER 6: QUIZ
+   ========================================================= */
+const QZ = [
+  { id:'coord', title:'How much coordination does a shared thing need?', kind:'mcq',
+    visual:() => `<div class="offices">
+      <div class="office">${ICONS.printer}Office A: one printer, no sign-up sheet. Clashes are rare and harmless.</div>
+      <div class="office"><div style="display:flex;justify-content:center;gap:6px;">${ICONS.printer}${ICONS.clipboard}</div>Office B: one printer, plus a sign-up sheet by the door.</div></div>`,
+    q:'How should you decide how much coordination a shared thing really needs?',
+    opts:[
+      { t:'By how often people try to use it at the same moment, and how bad a clash would be.', ok:true },
+      { t:'By how expensive the shared thing was.', fb:'Price doesn\'t matter. A cheap pen doesn\'t need a lock, but neither does an expensive painting nobody touches.' },
+      { t:'Every shared thing always needs a sign-up sheet.', fb:'That would slow everything down. A water cooler doesn\'t need a sign-up sheet.' },
+      { t:'Never. People will always sort it out themselves.', fb:'That\'s exactly what the flatmates tried on morning 1!' },
+    ],
+    why:'Coordination has a cost. Add it where clashes are likely <b>and</b> harmful, like the last train seat, not where they\'re rare and harmless.' },
+  { id:'sheet', title:'The milk problem in disguise', kind:'mcq',
+    q:'A big team edits the same online spreadsheet at once, and nobody can see what the others are changing. Why is this really the milk problem?',
+    opts:[
+      { t:'Each person acts on what they last saw and can\'t tell that someone else is already changing the same cell.', ok:true },
+      { t:'Spreadsheets are too slow.', fb:'Speed isn\'t the issue. Even a very fast spreadsheet has this problem.' },
+      { t:'Someone on the team is being careless.', fb:'Remember the blame game: everyone can be careful and it still goes wrong.' },
+      { t:'There are too many columns.', fb:'The number of columns doesn\'t matter. Two people on the same cell is enough.' },
+    ],
+    why:'Same pattern: a shared thing, separate decisions, and no way to see that someone else is already on it.' },
+  { id:'myth', title:'Spot the misconception', kind:'mcq',
+    visual:() => `<div class="say-scene">${person(LOOKS[3], 'happy')}<div class="speech">"Synchronization means only one person can ever use the shared thing, forever."</div></div>`,
+    q:'What\'s wrong with what your friend said?',
+    opts:[
+      { t:'The lock is only held while someone is using the thing. Once it\'s released, the next person can claim it.', ok:true },
+      { t:'Nothing. That\'s exactly what it means.', fb:'Then the fridge would belong to whoever first wrote on the board, forever!' },
+      { t:'Synchronization means everyone uses it at the same time.', fb:'That\'s the opposite. That\'s how you get four packets of milk.' },
+      { t:'Synchronization is only about clocks.', fb:'It\'s about taking turns safely with a shared resource, not about clocks.' },
+    ],
+    why:'Check, claim, do, <b>release</b>. The release step is what lets everyone share fairly.' },
+  { id:'sort', title:'Which of these need a lock?', kind:'sort',
+    q:'Tap a label for each situation.',
+    items:[
+      { t:'Two ATMs withdrawing from the same joint account', lock:true },
+      { t:'Two students reading the same class timetable', lock:false },
+      { t:'Two cashiers selling the last ticket to a concert', lock:true },
+      { t:'Two people watching the same cricket live stream', lock:false },
+      { t:'Two apps saving changes to the same file', lock:true },
+      { t:'Two friends reading the same notice on the hostel board', lock:false },
+    ],
+    why:'A lock is needed when people <b>change</b> something shared. Just reading or watching it at the same time is harmless.' },
+  { id:'forgot', title:'The note that was never wiped', kind:'comic',
+    q:'What happens next?',
+    opts:[
+      { t:'Nobody buys milk. Everyone waits for someone who isn\'t coming.', ok:true },
+      { t:'Everyone buys milk again, like morning 1.', fb:'They all read the board first, and it says someone is already going.' },
+      { t:'The board wipes itself.', fb:'If only! Someone has to release it.' },
+      { t:'Only one person buys milk, as usual.', fb:'Nobody goes, because the board still says someone is already on it.' },
+    ],
+    why:'In software this is a <b>lock that is never released</b>. Every other program waits for it forever, and the system gets stuck.' },
+  { id:'timeline', title:'Put the lock on the timeline', kind:'timeline',
+    why:'Both <b>Reads</b> happen before either <b>Write</b>, so B never sees A\'s deposit. The lock must cover A\'s whole <b>Read → Add → Write</b>; then B waits, reads ₹1,500, and both deposits count.' },
+];
+let QI = 0;
+ENTER[6] = function(){
+  QI = QZ.findIndex(q => !P.quiz[q.id]);
+  if (QI < 0) QI = QZ.length;
+  drawQuiz();
+};
+function scoreNow(){ return QZ.filter(q => P.quiz[q.id] && P.quiz[q.id].correct).length; }
+function drawQuiz(){
+  const box = $('#quiz');
+  if (QI >= QZ.length){ drawScore(); return; }
+  const q = QZ[QI], done = P.quiz[q.id];
+  box.innerHTML = `
+    <div class="quiz-top"><span class="qn">Question ${QI + 1} of ${QZ.length}</span><div class="quiz-bar"><span style="width:${QI / QZ.length * 100}%"></span></div></div>
+    <h2>${q.title}</h2>
+    <div id="q-body"></div>
+    <div id="q-fb"></div>
+    <div class="nav-row" style="margin-top:16px;">
+      ${QI > 0 ? '<button class="btn ghost small" id="q-prev">⬅ Previous</button>' : '<button class="btn ghost small" id="q-prev">⬅ Back to the concept</button>'}
+      <button class="btn ${done ? '' : 'hidden'}" id="q-next">${QI === QZ.length - 1 ? 'See my score ➜' : 'Next question ➜'}</button>
+    </div>`;
+  $('#q-prev').onclick = () => { if (QI > 0){ QI--; drawQuiz(); } else go(5); };
+  $('#q-next').onclick = () => { QI++; drawQuiz(); };
+  ({ mcq:drawMcq, sort:drawSort, comic:drawComic, timeline:drawTimeline })[q.kind](q, done);
+}
+function answered(q, answer, correct, extra){
+  if (!P.quiz[q.id]) { P.quiz[q.id] = { answer, correct }; save(); }
+  const first = P.quiz[q.id];
+  $('#q-fb').innerHTML = `<div class="feedback ${first.correct ? 'good' : 'bad'}">${first.correct ? '✓ ' : '✗ '}${extra || ''} ${q.why}</div>`;
+  $('#q-next').classList.remove('hidden');
+}
+function drawMcq(q, done, intoSel){
+  const html = (q.visual ? q.visual() : '') + `<p style="margin-top:12px;font-weight:600;color:var(--ink);">${q.q}</p>
+    <div class="quiz-opts">${shuffle(q.opts).map(o => `<button class="chip" data-t="${esc(o.t)}">${o.t}</button>`).join('')}</div>`;
+  const into = intoSel ? $(intoSel) : $('#q-body');
+  into.insertAdjacentHTML('beforeend', html);
+  const lock = picked => {
+    const o = q.opts.find(x => x.t === picked);
+    into.querySelectorAll('.quiz-opts .chip').forEach(b => {
+      b.disabled = true;
+      const oo = q.opts.find(x => x.t === b.dataset.t);
+      if (oo.ok) b.classList.add('right'); else if (b.dataset.t === picked) b.classList.add('wrong');
+    });
+    answered(q, picked, !!o.ok, o.ok ? 'Right.' : o.fb);
+  };
+  into.querySelectorAll('.quiz-opts .chip').forEach(b => b.addEventListener('click', () => lock(b.dataset.t)));
+  if (done) lock(done.answer);
+}
+function drawSort(q, done){
+  const items = done ? q.items : shuffle(q.items);
+  $('#q-body').innerHTML = `<p style="font-weight:600;color:var(--ink);margin-bottom:10px;">${q.q}</p>
+    <div class="sort-list">${items.map((it, i) => `
+      <div class="sort-item" data-t="${esc(it.t)}"><span>${it.t}<span class="mark"></span></span>
+        <span class="tg"><button class="chip" data-v="lock">🔒 Needs a lock</button><button class="chip" data-v="fine">👍 Fine without</button></span></div>`).join('')}</div>
+    <div class="nav-row" style="margin-top:12px;"><button class="btn" id="sort-check" disabled>Check my answers</button></div>`;
+  const choice = {};
+  $$('.sort-item').forEach(row => row.addEventListener('click', e => {
+    const b = e.target.closest('.chip'); if (!b || b.disabled) return;
+    choice[row.dataset.t] = b.dataset.v;
+    row.querySelectorAll('.chip').forEach(x => x.classList.toggle('on', x === b));
+    $('#sort-check').disabled = Object.keys(choice).length < q.items.length;
+  }));
+  const check = ch => {
+    let right = 0;
+    $$('.sort-item').forEach(row => {
+      const it = q.items.find(x => x.t === row.dataset.t), want = it.lock ? 'lock' : 'fine', ok = ch[it.t] === want;
+      if (ok) right++;
+      row.querySelectorAll('.chip').forEach(x => {
+        x.disabled = true; x.classList.remove('on');
+        if (x.dataset.v === want) x.classList.add('right'); else if (x.dataset.v === ch[it.t]) x.classList.add('wrong');
+      });
+      row.querySelector('.mark').textContent = ok ? ' ✓' : ' ✗';
+      row.querySelector('.mark').style.color = ok ? 'var(--success)' : 'var(--danger)';
+    });
+    $('#sort-check').classList.add('hidden');
+    answered(q, ch, right === q.items.length, `${right} of ${q.items.length} right.`);
+  };
+  $('#sort-check').addEventListener('click', () => check(choice));
+  if (done) check(done.answer);
+}
+function drawComic(q, done){
+  const ps = people(), a = ps[1], b = ps[2], c = ps[3], you = ps[0];
+  const frames = [
+    [`${esc(a.name)} writes on the board and goes to buy milk.`, `<div class="mini-wb">Buying milk: ${esc(a.name)}</div>${person(a.look, 'happy')}`],
+    [`${esc(a.name)} comes back and puts the milk away, but <b>forgets to wipe the board</b>.`, `${person(a.look, 'happy', 'milk')}${fridgeSVG(true, 1)}<div class="mini-wb">Buying milk: ${esc(a.name)}</div>`],
+    ['A week later, the milk runs out again.', `${fridgeSVG(true, 0)}<div class="mini-wb">Buying milk: ${esc(a.name)}</div>`],
+    [`${esc(b.name)}, ${esc(c.name)} and you each check the board…`, `<div class="mini-wb">Buying milk: ${esc(a.name)}</div>${person(b.look, 'thinking')}${person(c.look, 'thinking')}${person(you.look, 'thinking')}`],
+  ];
+  $('#q-body').innerHTML = `<div class="comic">${frames.map(([cap, pic]) => `<div class="frame"><div class="cap">${cap}</div><div class="pic">${pic}</div></div>`).join('')}</div>
+    <div class="nav-row" style="margin-top:8px;" id="comic-play-row"><button class="btn amber small" id="comic-play">▶ Play the story</button></div>
+    <div id="comic-q"></div>`;
+  const showQ = () => { $('#comic-play-row').classList.add('hidden'); $$('.frame').forEach(f => f.classList.add('on')); drawMcq(q, done, '#comic-q'); };
+  if (done){ showQ(); return; }
+  $('#comic-play').addEventListener('click', () => {
+    $('#comic-play').disabled = true;
+    $$('.frame').forEach((f, i) => setTimeout(() => f.classList.add('on'), i * 1100));
+    setTimeout(showQ, frames.length * 1100);
+  });
+}
+function drawTimeline(q, done){
+  const blk = (x, y, w, label, fill, id) => `<g class="${id ? 'tl-pick' : 'tl-block'}" ${id ? `data-s="${id}"` : ''}>
+      <rect x="${x}" y="${y}" width="${w}" height="40" rx="8" fill="${fill}" stroke="#fff" stroke-width="2"/>
+      <text x="${x + w / 2}" y="${y + 25}" text-anchor="middle" font-family="Inter,sans-serif" font-weight="700" font-size="14" fill="#fff">${label}</text></g>`;
+  $('#q-body').innerHTML = `
+    <p style="color:var(--ink);font-weight:600;">A and B share an account with <b>₹1,000</b>. At almost the same moment, A deposits ₹500 and B deposits ₹300.
+    Each one <b>reads</b> the balance, <b>adds</b> their deposit and <b>writes</b> the new total back.</p>
+    <div class="timeline" style="margin-top:10px;">
+      <svg viewBox="0 0 840 230" id="tl-svg" role="img" aria-label="Timeline of two deposits">
+        <rect x="170" y="20" width="290" height="190" fill="#D9714F" opacity=".13" id="tl-overlap"/>
+        <text x="315" y="222" text-anchor="middle" font-size="12" font-weight="700" fill="#D9714F" id="tl-olabel">both busy at once</text>
+        <text x="10" y="64" font-family="Poppins,sans-serif" font-weight="700" font-size="15" fill="#2B6FA3">A +₹500</text>
+        <text x="10" y="154" font-family="Poppins,sans-serif" font-weight="700" font-size="15" fill="#C96F1F">B +₹300</text>
+        <rect id="tl-lock" x="104" y="32" width="0" height="56" rx="10" fill="none" stroke="#1F2E37" stroke-width="3" stroke-dasharray="7 5" opacity="0"/>
+        <text id="tl-lock-t" x="106" y="26" font-size="13" font-weight="800" fill="#1F2E37" opacity="0">🔒 lock</text>
+        ${blk(110, 40, 110, 'Read ₹1,000', '#4A9BD1', 'r')}${blk(230, 40, 110, '+ ₹500', '#4A9BD1', 'a')}${blk(350, 40, 110, 'Write ₹1,500', '#2B6FA3', 'w')}
+        <g id="tl-b">${blk(170, 130, 110, 'Read ₹1,000', '#EA8C36')}${blk(290, 130, 110, '+ ₹300', '#EA8C36')}${blk(410, 130, 110, 'Write ₹1,300', '#C96F1F')}</g>
+        <text x="600" y="64" font-size="14" font-weight="700" fill="#54666D" id="tl-final"></text>
+      </svg>
+    </div>
+    <p style="margin-top:8px;color:var(--ink);font-weight:600;">Right now the balance ends at ₹1,300, so A's ₹500 is lost. <b>Tap A's steps</b> that should happen while A holds the lock, then place it.</p>
+    <div class="nav-row" style="margin-top:10px;"><button class="btn" id="tl-place" disabled>🔒 Place the lock</button></div>`;
+  const sel = new Set();
+  const drawLock = () => {
+    const xs = ['r', 'a', 'w'].filter(s => sel.has(s)).map(s => ({ r:110, a:230, w:350 })[s]);
+    const lk = $('#tl-lock'), lt = $('#tl-lock-t');
+    if (!xs.length){ lk.setAttribute('opacity', 0); lt.setAttribute('opacity', 0); return; }
+    const x0 = Math.min(...xs) - 6, x1 = Math.max(...xs) + 116;
+    lk.setAttribute('x', x0); lk.setAttribute('width', x1 - x0); lk.setAttribute('opacity', 1);
+    lt.setAttribute('x', x0 + 2); lt.setAttribute('opacity', 1);
+  };
+  $$('#tl-svg .tl-pick').forEach(g => g.addEventListener('click', () => {
+    if (P.quiz[q.id]) return;
+    const s = g.dataset.s; sel.has(s) ? sel.delete(s) : sel.add(s);
+    g.classList.toggle('sel', sel.has(s)); drawLock();
+    $('#tl-place').disabled = !sel.size;
+  }));
+  const place = picked => {
+    picked.forEach(s => { sel.add(s); $(`#tl-svg [data-s="${s}"]`).classList.add('sel'); }); drawLock();
+    $('#tl-place').disabled = true;
+    const ok = picked.length === 3;
+    if (ok){
+      $('#tl-b').style.transform = 'translateX(300px)';
+      $$('#tl-b text')[0].textContent = 'Read ₹1,500'; $$('#tl-b text')[2].textContent = 'Write ₹1,800';
+      $('#tl-overlap').setAttribute('opacity', 0); $('#tl-olabel').textContent = '';
+      $('#tl-final').textContent = '';
+      answered(q, picked, true, 'B now waits until A releases the lock, and the final balance is ₹1,800.');
+    } else {
+      const missing = ['r', 'a', 'w'].filter(s => !picked.includes(s)).map(s => ({ r:'Read', a:'Add', w:'Write' })[s]);
+      $('#tl-final').textContent = 'Still ₹1,300 ✗';
+      answered(q, picked, false, `Not quite. Your lock leaves out A's <b>${andList(missing)}</b>, so B can still read ₹1,000 in the gap and one deposit is lost.`);
+    }
+  };
+  $('#tl-place').addEventListener('click', () => place(Array.from(sel)));
+  if (done) place(done.answer);
+}
+function drawScore(){
+  const s = scoreNow();
+  const msg = s === 6 ? 'Perfect! You\'d never buy four packets of milk again.' : s >= 4 ? 'Great work. You\'ve got the idea.' : s >= 2 ? 'Good start. Look back at the morning and the concept to firm it up.' : 'Worth another go. Replay the morning and look at the whiteboard closely.';
+  $('#quiz').innerHTML = `
+    <div class="score-card">
+      <span class="eyebrow">Your score</span>
+      <div class="score-big">${s} / ${QZ.length}</div>
+      <p style="margin-top:8px;font-size:15px;">${msg}</p>
+      <ul class="score-list">${QZ.map(q => `<li><span class="${P.quiz[q.id] && P.quiz[q.id].correct ? 'ok">✓' : 'no">✗'}</span>${q.title}</li>`).join('')}</ul>
+      <div class="nav-row">
+        <button class="btn ghost" id="btn-restart">↺ Restart from beginning</button>
+        <button class="btn amber" id="btn-done">✓ Done</button>
+      </div>
+    </div>`;
+  $('#btn-restart').onclick = restart;
+  $('#btn-done').onclick = finish;
+}
 
-document.getElementById('btn-complete-replay').addEventListener('click', initLevel);
-document.getElementById('btn-complete-continue').addEventListener('click', () => showSection('sec-notes'));
+/* =========================================================
+   FINISH / RESTART
+   ========================================================= */
+function finish(){
+  const when = new Date();
+  store.set(CKEY, when.toISOString());
+  P.finished = true; save();
+  const set = (P.reflectSet || []).map(id => RQ.find(r => r.id === id)).filter(r => P.reflections[r.id]);
+  $('#finish').innerHTML = `
+    <svg class="trophy" viewBox="0 0 100 100"><path d="M28 12 h44 v22 a22 22 0 0 1 -44 0z" fill="#EA8C36"/><path d="M28 18 h-12 a12 14 0 0 0 14 18 M72 18 h12 a12 14 0 0 1 -14 18" stroke="#EA8C36" stroke-width="5" fill="none"/>
+      <rect x="44" y="56" width="12" height="16" fill="#C96F1F"/><rect x="30" y="72" width="40" height="12" rx="3" fill="#2B6FA3"/><use href="#sym-pouch" x="40" y="14" width="20" height="26"/></svg>
+    <span class="eyebrow">Case study complete</span>
+    <h1 style="font-size:clamp(24px,3.6vw,34px);margin-bottom:8px;">Well done${P.names.you.trim() ? ', ' + esc(P.names.you.trim()) : ''}!</h1>
+    <p>You finished <b>The Milk Problem</b> on ${when.toLocaleDateString(undefined, { day:'numeric', month:'long', year:'numeric' })} with a quiz score of <b>${scoreNow()} / ${QZ.length}</b>. It's marked as completed on this device, and the home page shows a ✓ on its card.</p>
+    ${P.idea || set.length ? `<div style="text-align:left;margin-top:18px;"><h3 style="font-size:15px;color:var(--primary-deep);">Your thoughts, saved on this device</h3><ul>
+      ${P.idea ? `<li><b>Your rule:</b> ${esc(P.idea)}</li>` : ''}
+      ${set.map(r => `<li><b>${r.q()}</b> ${esc(P.reflections[r.id])}</li>`).join('')}</ul></div>` : ''}
+    <div class="nav-row"><a class="cs-Laboratory-link" href="../../index.html">← Back to CSE Concept Laboratory</a></div>`;
+  go(7); confetti();
+}
+function restart(){
+  store.remove(PKEY);
+  P = freshProgress(); W = null; R = { idx:0 }; QI = 0;
+  resetMorning(); save();
+  go(1);
+}
 
-document.getElementById('btn-notes-back').addEventListener('click', () => showSection('sec-complete'));
-document.getElementById('btn-notes-continue').addEventListener('click', () => showSection('sec-method'));
+/* =========================================================
+   CONFETTI
+   ========================================================= */
+const cvs = $('#confetti'), cx = cvs.getContext('2d');
+function sizeCvs(){ cvs.width = innerWidth; cvs.height = innerHeight; }
+sizeCvs(); addEventListener('resize', sizeCvs);
+function confetti(){
+  const cols = ['#4A9BD1','#EA8C36','#4B7A4A','#2B6FA3','#C96F1F','#93C5E5'];
+  const ps = Array.from({ length:120 }, (_, i) => ({ x:Math.random() * cvs.width, y:-20 - Math.random() * 200, vx:(Math.random() - .5) * 3, vy:2 + Math.random() * 3, s:5 + Math.random() * 6, c:cols[i % 6], r:Math.random() * 360, vr:(Math.random() - .5) * 10 }));
+  let f = 0;
+  (function tick(){
+    cx.clearRect(0, 0, cvs.width, cvs.height); f++;
+    ps.forEach(p => { p.x += p.vx; p.y += p.vy; p.r += p.vr; cx.save(); cx.translate(p.x, p.y); cx.rotate(p.r * Math.PI / 180); cx.fillStyle = p.c; cx.fillRect(-p.s / 2, -p.s / 2, p.s, p.s * .6); cx.restore(); });
+    if (f < 240) requestAnimationFrame(tick); else cx.clearRect(0, 0, cvs.width, cvs.height);
+  })();
+}
 
-document.getElementById('btn-method-back').addEventListener('click', () => showSection('sec-notes'));
-document.getElementById('btn-method-continue').addEventListener('click', () => showSection('sec-cases'));
-
-document.getElementById('btn-cases-back').addEventListener('click', () => showSection('sec-method'));
-document.getElementById('btn-cases-finish').addEventListener('click', () => {
-  showSection('sec-puzzle');
-});
-// Home button: jumps straight to the Home page.
-// If this lesson lives inside a bigger site, put that site's home URL in HOME_URL.
-// While it's empty, Home takes the learner to the first screen of this lesson.
-const HOME_URL = '';
-document.getElementById('btn-cases-home').addEventListener('click', () => {
-  if (HOME_URL) { window.location.href = HOME_URL; }
-  else { showSection('sec-puzzle'); }
-});
-
-/* ---------------- initial paint ---------------- */
-renderCaseStory();
-resetFridgeDisplay();
-
+/* =========================================================
+   START-UP: resume or begin
+   ========================================================= */
+const saved = store.get(PKEY);
+const doneBefore = !!store.get(CKEY);
+if (doneBefore) $('#done-before').classList.remove('hidden');
+if (saved && saved.v === 1 && !saved.finished && (saved.reached > 1 || (saved.opened || []).length)){
+  P = Object.assign(freshProgress(), saved);
+  $('#resume-title').textContent = P.names.you.trim() ? `Welcome back, ${P.names.you.trim()}!` : 'Welcome back!';
+  $('#resume-text').textContent = `Last time you got to Chapter ${P.chapter}: ${CHAPTERS[Math.min(P.chapter, 6) - 1]}. Your names and answers are saved on this device.`;
+  $('#resume').classList.add('active');
+  renderStepper();
+  $('#btn-continue').onclick = () => { $('#resume').classList.remove('active'); go(Math.min(P.chapter, 6)); };
+  $('#btn-fresh').onclick = () => { $('#resume').classList.remove('active'); restart(); };
+} else {
+  if (saved && saved.finished) store.remove(PKEY);
+  P = freshProgress();
+  go(1);
+}
 })();
 </script>
 </body>
